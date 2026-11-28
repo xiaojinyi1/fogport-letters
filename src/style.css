@@ -117,6 +117,7 @@ img { image-rendering: pixelated; }
 
 /* ---------------- HUD ---------------- */
 #hud {
+  background: linear-gradient(180deg, rgba(6, 11, 14, .82), rgba(6, 11, 14, .45) 62%, rgba(6, 11, 14, 0));
   position: absolute;
   inset: 0 0 auto 0;
   display: flex;
@@ -198,6 +199,7 @@ img { image-rendering: pixelated; }
 .qt-name { font-weight: 700; color: #efe6d2; }
 .qt-step { color: var(--muted); margin-top: 2px; line-height: 1.5; }
 .qt-step::before { content: '› '; color: var(--teal); }
+.qt-empty { color: var(--muted); line-height: 1.5; }
 
 #prompt {
   position: absolute;
@@ -821,4 +823,68 @@ kbd {
   .credits-table .th { display: none; }
   .credits-table > div { border-bottom: 1px solid var(--line); }
   #quest-tracker { display: none; }
+}
+
+/* ---------------- 追加：战斗结算 / 结局选择 / 杂项 ---------------- */
+.battle-result {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 7, 9, .78);
+  backdrop-filter: blur(3px);
+  padding: 22px;
+}
+.result-panel {
+  width: min(560px, 100%);
+  padding: 28px 30px 24px;
+  text-align: center;
+  background: linear-gradient(180deg, #111c21, #0b1418);
+  border: 1px solid #33474e;
+  box-shadow: var(--shadow);
+}
+.result-panel h2 { margin: 0 0 10px; font-size: 22px; letter-spacing: .18em; color: #efe6d2; }
+.result-panel p { margin: 0 0 16px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+.result-stats { display: flex; justify-content: center; gap: 28px; margin: 18px 0; font-size: 11px; color: var(--dim); }
+.result-stats b { display: block; font-size: 22px; color: var(--brass); }
+.result-panel .menu-actions { justify-content: center; margin-top: 18px; }
+.result-panel .btn { min-width: 120px; }
+
+#ending-choice .menu-actions .btn { width: 100%; justify-content: center; text-align: center; }
+#ending-choice .menu-actions .btn:disabled { opacity: .45; }
+
+.quest-card-list { display: flex; flex-direction: column; }
+.craft-row { grid-template-columns: 42px 1fr auto; }
+.craft-icon img { width: 34px; height: 34px; display: block; }
+.craft-main .item-name { font-size: 14px; font-weight: 700; }
+.craft-main .craft-cost { margin: 4px 0 2px; }
+
+.toast.out { opacity: 0; transform: translateY(-8px); transition: opacity .5s ease, transform .5s ease; }
+.toast.dim { border-left-color: var(--line); color: var(--muted); }
+.toast.good { border-left-color: var(--teal); }
+.toast.error { border-left-color: var(--danger); }
+
+.reduce-motion #fog-layer { opacity: .12 !important; animation: none !important; }
+.reduce-motion .battle-bg::after { animation: none; }
+
+.boot-error {
+  position: fixed; inset: 0; z-index: 999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #060b0d; color: #e9e1cf; text-align: center; padding: 30px;
+}
+.boot-error h1 { letter-spacing: .3em; color: #d9a441; font-size: 26px; }
+.boot-error p { max-width: 560px; line-height: 1.9; color: #9fb0ad; font-size: 13px; }
+.boot-error code { color: #79c9c0; }
+
+@media (max-width: 760px) {
+  .equip-layout { grid-template-columns: 1fr; }
+  .skill-branches { grid-template-columns: 1fr; }
+  .enemy-card { width: 130px; }
+  .enemy-sprite img { width: 84px; height: 84px; }
+  .battle-enemies { gap: 10px; height: 210px; top: 56px; }
+  .battle-bottom { height: auto; flex-direction: column; padding: 12px; }
+  .battle-player { width: 100%; flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; }
+  .battle-commands { grid-template-columns: 1fr 1fr; }
+  .battle-log { display: none; }
 }

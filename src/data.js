@@ -167,6 +167,7 @@ export const ENCOUNTERS = {
   boss1:    { id: 'boss1', name: '雾中邮差', enemies: ['boss1'], bg: 'warehouse', boss: true, intro: '仓库尽头，一个披着旧邮包的身影抬起头。它的脸在雾里，像一张被水泡过的邮票。' },
   rust2:    { id: 'rust2', name: '锈邮差', enemies: ['rustpost', 'rustpost'], bg: 'oldstreet', intro: '两个锈迹斑斑的邮差从钟楼阴影里走出来。' },
   thief2:   { id: 'thief2', name: '扒手', enemies: ['pickpocket', 'pickpocket'], bg: 'market', intro: '两个扒手从摊位后闪出。' },
+  fake1:    { id: 'fake1', name: '假邮差', enemies: ['fakepost'], bg: 'oldstreet', intro: '穿邮差制服的人转过身，胸口别着一张空白名牌。' },
   crow2:    { id: 'crow2', name: '雾鸦', enemies: ['fogcrow', 'fogcrow'], bg: 'oldstreet', intro: '雾鸦落在钟楼的指针上，又一同扑下。' },
   boss2:    { id: 'boss2', name: '钟楼守夜人', enemies: ['boss2'], bg: 'clocktower', boss: true, intro: '守夜人的灯照过来，光里全是灰。' },
   fake2:    { id: 'fake2', name: '假邮差', enemies: ['fakepost', 'mailgrub'], bg: 'underground', intro: '假邮差吹了声口哨，邮蛆从墙缝里钻出来。' },
@@ -246,7 +247,7 @@ export const QUESTS = {
     desc: '房东说有个穿制服的人挨家挨户收「旧信」，收走的信再没回来。',
     giver: 'landlord', deliver: 'landlord',
     steps: [
-      { t: 'kill:fakepost', n: 2, text: '在旧城街击败假邮差' },
+      { t: 'kill:fakepost', n: 1, text: '在旧城街击败假邮差' },
       { t: 'scene:apartment', text: '回公寓告诉房东' },
     ],
     rewards: { exp: 40, gold: 35, items: [['ink', 2]] },
@@ -300,7 +301,7 @@ export const QUESTS = {
     giver: 'archivist', deliver: 'archivist',
     steps: [
       { t: 'scene:underground', text: '进入地下邮道' },
-      { t: 'kill:fakepost', n: 2, text: '清掉盘踞的假邮差' },
+      { t: 'kill:fakepost', n: 1, text: '清掉盘踞的假邮差' },
     ],
     rewards: { exp: 45, gold: 30, items: [['whaleoil', 1]] },
   },
@@ -341,7 +342,7 @@ export const QUESTS = {
     giver: 'keeper', deliver: 'keeper',
     steps: [
       { t: 'scene:seacave', text: '探索海蚀洞' },
-      { t: 'item:letter', n: 1, text: '找到未寄出的信' },
+      { t: 'flag:unsent_found=1', text: '找到未寄出的信' },
       { t: 'talk:keeper', text: '把信带给灯塔守' },
     ],
     rewards: { exp: 70, gold: 50, items: [['watch_up', 1]] },

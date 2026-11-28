@@ -6,7 +6,8 @@
   "description": "《雾港来信》— 浏览器 2D 俯视像素叙事 RPG，使用 Kenney CC0 素材与 Noto Sans SC。",
   "scripts": {
     "serve": "python -m http.server 8080",
-    "check": "node scripts/validate-scenes.mjs"
+    "check": "node scripts/validate-scenes.mjs",
+    "validate": "node scripts/validate-scenes.mjs"
   },
   "license": "SEE LICENSE IN README.md"
 }

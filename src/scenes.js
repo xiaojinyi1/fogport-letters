@@ -249,8 +249,8 @@ export const SCENES = {
     objects: [
       { kind: 'counter', x: 4, y: 7 }, { kind: 'counter', x: 5, y: 7 }, { kind: 'counter', x: 6, y: 7 }, { kind: 'counter', x: 7, y: 7 }, { kind: 'counter', x: 8, y: 7 },
       { kind: 'counter', x: 11, y: 7 }, { kind: 'counter', x: 12, y: 7 }, { kind: 'counter', x: 13, y: 7 }, { kind: 'counter', x: 14, y: 7 }, { kind: 'counter', x: 15, y: 7 },
-      { kind: 'lore', id: 'po_notice', x: 2, y: 3, label: '邮局公告', text: '公告：因雾季来临，末班邮路提前至黄昏。\n招：临时邮差一名，需认得字、走得动路、不怕雾。\n落款处的名字被雨水晕开了。' },
-      { kind: 'lore', id: 'po_slots', x: 25, y: 6, label: '分信格', text: '一整面墙的分信格。每个格子上都贴着姓，最下面一格空着，标签写着「雾港」。' },
+      { kind: 'lore', id: 'po_notice', x: 2, y: 3, label: '邮局公告', text: `公告：因雾季来临，末班邮路提前至黄昏。\n招：临时邮差一名，需认得字、走得动路、不怕雾。\n落款处的名字被雨水晕开了。` },
+      { kind: 'lore', id: 'po_slots', x: 25, y: 6, label: '分信格', text: `一整面墙的分信格。每个格子上都贴着姓，最下面一格空着，标签写着「雾港」。` },
       { kind: 'crate', x: 2, y: 14 }, { kind: 'crate', x: 25, y: 14 }, { kind: 'barrel', x: 24, y: 4 },
       { kind: 'lamp', x: 20, y: 11 }, { kind: 'lamp', x: 6, y: 11 },
     ],
@@ -270,7 +270,7 @@ export const SCENES = {
     objects: [
       { kind: 'mailbox', id: 'yard_mailbox', x: 22, y: 4, label: '后院信箱' },
       { kind: 'crate', x: 5, y: 2 }, { kind: 'crate', x: 6, y: 2 }, { kind: 'barrel', x: 6, y: 3 },
-      { kind: 'lore', id: 'yard_poster', x: 3, y: 14, label: '褪色海报', text: '一张寻人启事：\n「沈砚，灯塔守望，三十年前九月十七日夜出海未归。\n若有人见过他，请把信送到灯塔。」\n纸角被人反复摸过，已经起毛。' },
+      { kind: 'lore', id: 'yard_poster', x: 3, y: 14, label: '褪色海报', text: `一张寻人启事：\n「沈砚，灯塔守望，三十年前九月十七日夜出海未归。\n若有人见过他，请把信送到灯塔。」\n纸角被人反复摸过，已经起毛。` },
       { kind: 'crate', x: 24, y: 13 }, { kind: 'barrel', x: 23, y: 15 },
     ],
     zones: [
@@ -296,9 +296,9 @@ export const SCENES = {
     objects: [
       { kind: 'boat', x: 19, y: 11, label: '小渔船', to: 'wreckbay', cond: 'chapter4', locked: '船夫摇摇头：「雾季不出海。除非你有灯塔的信。」' },
       { kind: 'crate', x: 4, y: 11 }, { kind: 'crate', x: 5, y: 11 }, { kind: 'barrel', x: 12, y: 6 },
-      { kind: 'sign', x: 3, y: 8, text: '木牌：\n「雾港码头 · 末班船已停航」\n下面有人用炭笔写：「灯还亮着。」' },
+      { kind: 'sign', x: 3, y: 8, text: `木牌：\n「雾港码头 · 末班船已停航」\n下面有人用炭笔写：「灯还亮着。」` },
       { kind: 'lamp', x: 13, y: 5 }, { kind: 'lamp', x: 13, y: 13 },
-      { kind: 'lore', id: 'dock_buoy', x: 17, y: 6, label: '浮标', text: '浮标上缠着海草和一段断绳。绳结是灯塔守望常用的双环结。' },
+      { kind: 'lore', id: 'dock_buoy', x: 17, y: 6, label: '浮标', text: `浮标上缠着海草和一段断绳。绳结是灯塔守望常用的双环结。` },
     ],
     zones: [
       { id: 'dock_drunk', x: 6, y: 9, w: 4, h: 3, enc: 'drunk1', cond: 'flag:q2_started', once: true, intro: '一个醉汉从货堆后晃出来，挡住了去仓库的路。' },
@@ -314,7 +314,7 @@ export const SCENES = {
     npcs: [],
     objects: [
       { kind: 'chest', id: 'wh_chest', x: 3, y: 4, loot: [['rust', 2], ['salt', 1]] },
-      { kind: 'lore', id: 'wh_manifest', x: 20, y: 4, label: '货单', text: '货单上的日期停在三十年前九月十七日，货物一栏写着：\n「灯油二十桶、信一袋、名册一册。」\n最下面一行被人用指甲划掉了。' },
+      { kind: 'lore', id: 'wh_manifest', x: 20, y: 4, label: '货单', text: `货单上的日期停在三十年前九月十七日，货物一栏写着：\n「灯油二十桶、信一袋、名册一册。」\n最下面一行被人用指甲划掉了。` },
       { kind: 'crate', x: 4, y: 12 }, { kind: 'crate', x: 5, y: 12 }, { kind: 'crate', x: 6, y: 12 },
       { kind: 'crate', x: 18, y: 12 }, { kind: 'crate', x: 19, y: 12 }, { kind: 'barrel', x: 18, y: 13 },
       { kind: 'lamp', x: 11, y: 8 }, { kind: 'lamp', x: 6, y: 7 },
@@ -342,13 +342,13 @@ export const SCENES = {
     ],
     objects: [
       { kind: 'lamp', x: 4, y: 6 }, { kind: 'lamp', x: 15, y: 6 }, { kind: 'lamp', x: 24, y: 10 },
-      { kind: 'sign', x: 13, y: 7, text: '路牌：\n左：码头 · 邮局\n右：市场\n上：钟楼（已停）\n「已停」两个字是后来刻上去的。' },
-      { kind: 'lore', id: 'os_echo', x: 24, y: 12, label: '回声井', text: '井口很浅，喊一声，雾会把声音还回来。\n你听见的却是自己的声音在说：「别把信交出去。」' },
+      { kind: 'sign', x: 13, y: 7, text: `路牌：\n左：码头 · 邮局\n右：市场\n上：钟楼（已停）\n「已停」两个字是后来刻上去的。` },
+      { kind: 'lore', id: 'os_echo', x: 24, y: 12, label: '回声井', text: `井口很浅，喊一声，雾会把声音还回来。\n你听见的却是自己的声音在说：「别把信交出去。」` },
       { kind: 'manhole', x: 24, y: 12, label: '地下邮道入口', to: 'underground', cond: 'chapter3', locked: '井盖被海关的封条压死了。第三章才用得着。' },
       { kind: 'crate', x: 2, y: 12 }, { kind: 'barrel', x: 3, y: 12 },
     ],
     zones: [
-      { id: 'os_thieves', x: 12, y: 8, w: 6, h: 3, enc: 'thief2', cond: 'flag:q7_started', once: true, intro: '两个影子从钟楼的台阶后面闪出来。' },
+      { id: 'os_thieves', x: 12, y: 8, w: 6, h: 3, enc: 'fake1', cond: 'flag:q7_started', once: true, intro: '穿邮差制服的人从钟楼台阶后走出来，脚步没有声音。' },
       { id: 'os_rust', x: 19, y: 10, w: 5, h: 3, enc: 'rust2', cond: 'chapter2', once: true, intro: '锈邮差提着空邮包，在雾里慢慢转过头。' },
     ],
     ambient: { fog: 0.66, light: 'cold' },
@@ -363,7 +363,7 @@ export const SCENES = {
     objects: [
       { kind: 'item', id: 'ct_gear', item: 'gear', qty: 1, x: 3, y: 3, label: '齿轮' },
       { kind: 'chest', id: 'ct_chest', x: 18, y: 12, loot: [['rust', 2], ['ink', 1]] },
-      { kind: 'lore', id: 'ct_pendulum', x: 11, y: 2, label: '钟摆', text: '钟摆停在三点十七分。摆锤上刻着一行小字：\n「不是所有停下的东西都坏了。有些是在等。」' },
+      { kind: 'lore', id: 'ct_pendulum', x: 11, y: 2, label: '钟摆', text: `钟摆停在三点十七分。摆锤上刻着一行小字：\n「不是所有停下的东西都坏了。有些是在等。」` },
       { kind: 'lamp', x: 4, y: 11 }, { kind: 'lamp', x: 17, y: 11 },
       { kind: 'crate', x: 16, y: 3 }, { kind: 'crate', x: 17, y: 3 },
     ],
@@ -388,7 +388,7 @@ export const SCENES = {
     objects: [
       { kind: 'stall', x: 6, y: 6 }, { kind: 'stall', x: 18, y: 6 }, { kind: 'stall', x: 9, y: 12 },
       { kind: 'lamp', x: 3, y: 5 }, { kind: 'lamp', x: 24, y: 5 }, { kind: 'lamp', x: 3, y: 13 }, { kind: 'lamp', x: 24, y: 13 },
-      { kind: 'sign', x: 24, y: 11, text: '木牌：\n「市场 · 雾季照常」\n下面一行小字：「旧货摊收旧信，按斤称。」' },
+      { kind: 'sign', x: 24, y: 11, text: `木牌：\n「市场 · 雾季照常」\n下面一行小字：「旧货摊收旧信，按斤称。」` },
       { kind: 'crate', x: 8, y: 15 }, { kind: 'crate', x: 9, y: 15 }, { kind: 'barrel', x: 10, y: 15 },
     ],
     zones: [
@@ -404,8 +404,8 @@ export const SCENES = {
     exits: [{ x: 10, y: 12, w: 2, h: 1, to: 'market', spawn: { x: 7, y: 1, dir: 'down' } }],
     npcs: [{ npc: 'landlord', x: 14, y: 6, dir: 'left' }],
     objects: [
-      { kind: 'lore', id: 'ap_letter', x: 3, y: 3, label: '信箱', text: '一排住户信箱，其中一格的锁被撬了。里面塞着一张纸条：\n「旧信换钱，明晚钟楼下。」' },
-      { kind: 'lore', id: 'ap_photo', x: 18, y: 3, label: '旧照片', text: '墙上的照片里，年轻的海关员和灯塔守望并肩站着。\n照片背面写着：「沈砚、陶、我。九月十七。」' },
+      { kind: 'lore', id: 'ap_letter', x: 3, y: 3, label: '信箱', text: `一排住户信箱，其中一格的锁被撬了。里面塞着一张纸条：\n「旧信换钱，明晚钟楼下。」` },
+      { kind: 'lore', id: 'ap_photo', x: 18, y: 3, label: '旧照片', text: `墙上的照片里，年轻的海关员和灯塔守望并肩站着。\n照片背面写着：「沈砚、陶、我。九月十七。」` },
       { kind: 'crate', x: 3, y: 10 }, { kind: 'crate', x: 4, y: 10 }, { kind: 'barrel', x: 17, y: 10 },
       { kind: 'lamp', x: 7, y: 3 }, { kind: 'lamp', x: 15, y: 10 },
     ],
@@ -424,7 +424,7 @@ export const SCENES = {
     ],
     npcs: [{ npc: 'smuggler', x: 5, y: 11, dir: 'right' }],
     objects: [
-      { kind: 'lore', id: 'ug_map', x: 22, y: 15, label: '邮道图', text: '墙上钉着一张手绘邮道图。所有线路都通向同一个地方：灯塔。\n图角写着：「末班信差：沈砚。未归。」' },
+      { kind: 'lore', id: 'ug_map', x: 22, y: 15, label: '邮道图', text: `墙上钉着一张手绘邮道图。所有线路都通向同一个地方：灯塔。\n图角写着：「末班信差：沈砚。未归。」` },
       { kind: 'chest', id: 'ug_chest', x: 2, y: 11, loot: [['caltrop', 3], ['flare', 1]] },
       { kind: 'crate', x: 9, y: 6 }, { kind: 'crate', x: 9, y: 7 }, { kind: 'barrel', x: 16, y: 13 },
       { kind: 'lamp', x: 3, y: 3 }, { kind: 'lamp', x: 16, y: 3 }, { kind: 'lamp', x: 19, y: 8 }, { kind: 'lamp', x: 3, y: 13 },
@@ -443,7 +443,7 @@ export const SCENES = {
     exits: [{ x: 10, y: 0, w: 2, h: 1, to: 'underground', spawn: { x: 25, y: 10, dir: 'left' } }],
     npcs: [],
     objects: [
-      { kind: 'lore', id: 'dw_rope', x: 3, y: 4, label: '井绳', text: '井绳上挂着三十年前的铜牌，牌上刻着水位：\n「九月十七，潮至塔顶。」' },
+      { kind: 'lore', id: 'dw_rope', x: 3, y: 4, label: '井绳', text: `井绳上挂着三十年前的铜牌，牌上刻着水位：\n「九月十七，潮至塔顶。」` },
       { kind: 'chest', id: 'dw_chest', x: 18, y: 12, loot: [['seaglass', 2], ['whaleoil', 1]] },
       { kind: 'lamp', x: 4, y: 12 }, { kind: 'lamp', x: 17, y: 4 },
     ],
@@ -466,8 +466,8 @@ export const SCENES = {
       { npc: 'archivist', x: 19, y: 6, dir: 'down' },
     ],
     objects: [
-      { kind: 'lore', id: 'cu_ledger', x: 2, y: 3, label: '登记簿', text: '登记簿上三十年前那一页被整齐地撕掉了，只剩下装订线。\n撕口很平，是用尺子比着裁的。' },
-      { kind: 'lore', id: 'cu_seal', x: 25, y: 3, label: '海关大印', text: '铜印上刻着「雾港海关」。印泥干得像一块旧伤。' },
+      { kind: 'lore', id: 'cu_ledger', x: 2, y: 3, label: '登记簿', text: `登记簿上三十年前那一页被整齐地撕掉了，只剩下装订线。\n撕口很平，是用尺子比着裁的。` },
+      { kind: 'lore', id: 'cu_seal', x: 25, y: 3, label: '海关大印', text: `铜印上刻着「雾港海关」。印泥干得像一块旧伤。` },
       { kind: 'crate', x: 2, y: 14 }, { kind: 'crate', x: 25, y: 14 },
       { kind: 'lamp', x: 4, y: 6 }, { kind: 'lamp', x: 23, y: 6 }, { kind: 'lamp', x: 4, y: 12 }, { kind: 'lamp', x: 23, y: 12 },
     ],
@@ -485,7 +485,7 @@ export const SCENES = {
     npcs: [],
     objects: [
       { kind: 'item', id: 'ar_archive', item: 'archive', qty: 1, x: 20, y: 3, label: '潮汐档案' },
-      { kind: 'lore', id: 'ar_shelf', x: 4, y: 3, label: '档案架', text: '整排档案都写着同一个日期：九月十七。\n每一份的结论都被墨水涂掉，只剩一句：「不予记载。」' },
+      { kind: 'lore', id: 'ar_shelf', x: 4, y: 3, label: '档案架', text: `整排档案都写着同一个日期：九月十七。\n每一份的结论都被墨水涂掉，只剩一句：「不予记载。」` },
       { kind: 'chest', id: 'ar_chest', x: 3, y: 12, loot: [['old_stamp', 1], ['ink', 2]] },
       { kind: 'lamp', x: 8, y: 6 }, { kind: 'lamp', x: 16, y: 9 },
     ],
@@ -506,10 +506,10 @@ export const SCENES = {
     ],
     npcs: [{ npc: 'keeper', x: 6, y: 6, dir: 'down' }],
     objects: [
-      { kind: 'lore', id: 'wb_ship', x: 14, y: 11, label: '沉船残骸', text: '半截船身埋在沙里，船名只剩一个「信」字。\n舱门内侧刻着：「把名字带回去。」' },
+      { kind: 'lore', id: 'wb_ship', x: 14, y: 11, label: '沉船残骸', text: `半截船身埋在沙里，船名只剩一个「信」字。\n舱门内侧刻着：「把名字带回去。」` },
       { kind: 'chest', id: 'wb_chest', x: 4, y: 13, loot: [['whaleoil', 2], ['rust', 2]] },
       { kind: 'crate', x: 9, y: 12 }, { kind: 'barrel', x: 10, y: 12 },
-      { kind: 'lamp', x: 3, y: 11 }, { kind: 'sign', x: 12, y: 9, text: '木牌：\n「沉船湾 · 禁止打捞」\n「禁止」两个字被海浪磨得几乎看不见。' },
+      { kind: 'lamp', x: 3, y: 11 }, { kind: 'sign', x: 12, y: 9, text: `木牌：\n「沉船湾 · 禁止打捞」\n「禁止」两个字被海浪磨得几乎看不见。` },
     ],
     zones: [
       { id: 'wb_smuggler', x: 8, y: 9, w: 5, h: 3, enc: 'smuggler2', cond: 'flag:q13_started', once: true, intro: '走私客从沉船后面绕出来，刀上还沾着盐。' },
@@ -525,8 +525,12 @@ export const SCENES = {
     npcs: [{ npc: 'shen', x: 20, y: 2, dir: 'down', ghost: true }],
     objects: [
       { kind: 'item', id: 'sc_parcel', item: 'old_stamp', qty: 1, x: 4, y: 3, label: '三十年前的邮包' },
-      { kind: 'item', id: 'sc_letter', item: 'letter', qty: 1, x: 19, y: 3, label: '未寄出的信', cond: 'flag:has_letter' },
-      { kind: 'lore', id: 'sc_wall', x: 12, y: 12, label: '岩壁刻痕', text: '岩壁上密密麻麻刻着名字，几千个。\n最上面一行是：「雾港全体收信人」。' },
+      { kind: 'lore', id: 'sc_letter', x: 19, y: 3, label: '未寄出的信', flag: 'unsent_found',
+        text: `岩缝里卡着一封没有邮戳的信。
+收件人：沈砚。
+寄件人：灯塔守。
+信纸被盐雾浸得发硬，却没有拆开过。` },
+      { kind: 'lore', id: 'sc_wall', x: 12, y: 12, label: '岩壁刻痕', text: `岩壁上密密麻麻刻着名字，几千个。\n最上面一行是：「雾港全体收信人」。` },
       { kind: 'chest', id: 'sc_chest', x: 16, y: 12, loot: [['seaglass', 3], ['tide_brew', 1]] },
       { kind: 'lamp', x: 7, y: 11 },
     ],
@@ -544,8 +548,8 @@ export const SCENES = {
     ],
     npcs: [],
     objects: [
-      { kind: 'lore', id: 'lh_log', x: 4, y: 3, label: '守望日志', text: '最后一页：「九月十七，雾至。灯油尚余二十桶。若有人读到这行字，请替我把信送到。」\n签名是沈砚。' },
-      { kind: 'lore', id: 'lh_oil', x: 17, y: 6, label: '储油间', text: '二十桶灯油整齐码着，一桶都没动过。\n桶盖上用粉笔写着：「留给最后一班。」' },
+      { kind: 'lore', id: 'lh_log', x: 4, y: 3, label: '守望日志', text: `最后一页：「九月十七，雾至。灯油尚余二十桶。若有人读到这行字，请替我把信送到。」\n签名是沈砚。` },
+      { kind: 'lore', id: 'lh_oil', x: 17, y: 6, label: '储油间', text: `二十桶灯油整齐码着，一桶都没动过。\n桶盖上用粉笔写着：「留给最后一班。」` },
       { kind: 'chest', id: 'lh_chest', x: 3, y: 10, loot: [['whaleoil', 2], ['flare', 2]] },
       { kind: 'lamp', x: 6, y: 7 }, { kind: 'lamp', x: 15, y: 11 },
     ],
@@ -561,7 +565,7 @@ export const SCENES = {
     npcs: [],
     objects: [
       { kind: 'lens', id: 'tt_lens', x: 10, y: 4, label: '灯塔透镜', ending: true },
-      { kind: 'lore', id: 'tt_railing', x: 3, y: 3, label: '栏杆', text: '栏杆上挂着几十个旧邮牌，每个牌子上都有名字和日期。\n最新的一块是空的。' },
+      { kind: 'lore', id: 'tt_railing', x: 3, y: 3, label: '栏杆', text: `栏杆上挂着几十个旧邮牌，每个牌子上都有名字和日期。\n最新的一块是空的。` },
       { kind: 'lamp', x: 3, y: 9 }, { kind: 'lamp', x: 16, y: 9 },
     ],
     zones: [
@@ -571,5 +575,121 @@ export const SCENES = {
     music: 'chapter',
   },
 };
+
+// 装饰层：室外随机树丛/花，室内地毯。纯视觉，不参与碰撞。
+const hash2 = (x, y, s = 0) => (((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) >>> 0);
+for (const sc of Object.values(SCENES)) {
+  sc.decor = [];
+  sc.rugs = [];
+  if (!sc.indoor) {
+    for (let y = 1; y < sc.map.length - 1; y++) {
+      for (let x = 1; x < sc.map[0].length - 1; x++) {
+        const ch = sc.map[y][x];
+        if (ch !== '.' && ch !== ',') continue;
+        const h = hash2(x, y, 7);
+        if (h % 11 !== 0) continue;
+        if (sc.exits.some((e) => Math.abs(x - e.x) <= 2 && Math.abs(y - e.y) <= 2)) continue;
+        if (Math.abs(x - sc.spawn.x) <= 2 && Math.abs(y - sc.spawn.y) <= 2) continue;
+        if ((sc.objects || []).some((o) => Math.abs(x - o.x) <= 1 && Math.abs(y - o.y) <= 1)) continue;
+        if ((sc.npcs || []).some((n) => Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1)) continue;
+        if (h % 3 === 0) sc.decor.push({ kind: 'tree', x, y, v: (h >> 5) % 3 });
+        else if (h % 3 === 1) sc.decor.push({ kind: 'bush', x, y });
+        else sc.decor.push({ kind: 'flower', x, y, v: (h >> 7) % 3 });
+      }
+    }
+  }
+}
+
+// 额外的环境道具：只放在实心地面上，沿墙摆放，避免堵路。
+const EXTRA_PROPS = {
+  backyard: [
+    ['crate', 2, 2], ['crate', 3, 2], ['barrel', 2, 3], ['barrel', 25, 2],
+    ['crate', 24, 3], ['sign', 10, 2], ['lamp', 7, 6], ['lamp', 19, 10],
+    ['lore', 5, 10, { label: '散落的邮袋', text: `几只被雨泡软的邮袋堆在墙边。袋口都封着，收件人一栏被水洇成一片。` }],
+  ],
+  dock: [
+    ['crate', 3, 5], ['crate', 4, 5], ['crate', 4, 6], ['barrel', 2, 7],
+    ['barrel', 6, 6], ['stall', 12, 6], ['sign', 9, 12], ['lamp', 5, 9], ['lamp', 13, 9],
+    ['lore', 14, 3, { label: '码头告示', text: `「雾大，泊位停用。船只出入须经海关登记。」
+告示右下角有人用炭笔添了一句：登记处的人已经三天没来了。` }],
+  ],
+  market: [
+    ['stall', 4, 4], ['stall', 9, 4], ['stall', 15, 4], ['stall', 20, 4],
+    ['crate', 2, 7], ['crate', 3, 7], ['crate', 24, 6], ['barrel', 2, 10],
+    ['barrel', 25, 10], ['lamp', 7, 8], ['lamp', 18, 10], ['sign', 13, 13],
+    ['lore', 22, 2, { label: '旧货摊的价牌', text: `一块木牌：「旧货不问来路，只问价钱。」
+背面另有一行小字：本摊不卖雾里捡来的东西。` }],
+  ],
+  warehouse: [
+    ['crate', 3, 3], ['crate', 4, 3], ['crate', 3, 4], ['crate', 5, 4],
+    ['barrel', 7, 3], ['barrel', 8, 3], ['crate', 20, 5], ['crate', 21, 5],
+    ['barrel', 19, 10], ['lamp', 6, 8], ['lamp', 17, 11],
+  ],
+  underground: [
+    ['crate', 3, 2], ['crate', 4, 2], ['barrel', 2, 5], ['lamp', 6, 3],
+    ['lamp', 8, 11], ['lamp', 15, 15], ['lamp', 24, 10], ['crate', 24, 15],
+    ['lore', 20, 15, { label: '墙上的刻痕', text: `砖缝里刻着一串日期，最后一行是今天。
+旁边刻着一个小小的邮戳图案。` }],
+  ],
+  customs: [
+    ['counter', 4, 2], ['counter', 5, 2], ['counter', 6, 2], ['counter', 21, 2],
+    ['counter', 22, 2], ['crate', 2, 14], ['crate', 3, 14], ['lamp', 9, 8], ['lamp', 18, 8],
+    ['lore', 24, 10, { label: '查验记录', text: `「本月扣留：无主信件三封，旧邮票若干，雾结晶一块。」
+最后一行写着：「全部移交档案库。」` }],
+  ],
+  archive: [
+    ['counter', 3, 3], ['counter', 4, 3], ['counter', 19, 3], ['counter', 20, 3],
+    ['crate', 2, 10], ['crate', 21, 10], ['lamp', 8, 5], ['lamp', 15, 9],
+  ],
+  clocktower: [
+    ['crate', 4, 4], ['barrel', 17, 4], ['crate', 17, 10], ['lamp', 7, 7], ['lamp', 14, 11],
+    ['lore', 3, 12, { label: '停摆的说明', text: `「钟摆于上月十七日停摆。原因：雾。
+维修申请已提交，等待批复。」墨迹很新。` }],
+  ],
+  deepwell: [
+    ['crate', 3, 3], ['barrel', 18, 3], ['lamp', 7, 8], ['lamp', 14, 8], ['crate', 3, 12],
+  ],
+  apartment: [
+    ['crate', 2, 3], ['barrel', 18, 3], ['lamp', 5, 9], ['lamp', 16, 9],
+    ['lore', 18, 10, { label: '墙上的租约', text: `一张租约钉在墙上，租客姓名一栏空着。
+房东在下面用铅笔写：「等信来。」` }],
+  ],
+  wreckbay: [
+    ['crate', 3, 4], ['crate', 4, 4], ['barrel', 2, 6], ['stall', 8, 5],
+    ['lamp', 12, 9], ['lore', 9, 11, { label: '搁浅的船骸', text: `半截船骨埋在沙里，船名只剩一个「雾」字。
+船舱里塞满了没寄出去的信。` }],
+  ],
+  seacave: [
+    ['crate', 2, 12], ['barrel', 21, 3], ['lamp', 8, 8], ['lamp', 15, 11],
+  ],
+  lighthouse: [
+    ['crate', 3, 12], ['barrel', 18, 12], ['lamp', 6, 7], ['lamp', 15, 11],
+  ],
+  towertop: [['crate', 3, 11], ['barrel', 16, 11]],
+  post_office: [
+    ['crate', 2, 3], ['crate', 25, 3], ['barrel', 24, 12], ['lamp', 20, 11],
+    ['lore', 2, 10, { label: '投递须知', text: `「一、信在人在。
+二、雾里不要应答陌生的呼唤。
+三、若地址不存在，把信带回来。」` }],
+  ],
+};
+for (const [sid, list] of Object.entries(EXTRA_PROPS)) {
+  const sc = SCENES[sid];
+  if (!sc) continue;
+  for (const item of list) {
+    const [kind, x, y, opt] = item;
+    if ((sc.objects || []).some((o) => o.x === x && o.y === y)) continue;
+    sc.objects.push({ kind, x, y, ...(opt || {}) });
+  }
+}
+
+// 地毯等纯装饰，不参与碰撞。
+const RUGS = {
+  post_office: [{ x: 9, y: 9, w: 8, h: 3 }],
+  apartment: [{ x: 8, y: 6, w: 6, h: 4 }],
+  customs: [{ x: 11, y: 9, w: 6, h: 3 }],
+  lighthouse: [{ x: 8, y: 5, w: 4, h: 3 }],
+};
+for (const [sid, rugs] of Object.entries(RUGS)) SCENES[sid].rugs = rugs;
 
 export const SCENE_ORDER = ['post_office', 'backyard', 'dock', 'warehouse', 'oldstreet', 'clocktower', 'market', 'apartment', 'underground', 'deepwell', 'customs', 'archive', 'wreckbay', 'seacave', 'lighthouse', 'towertop'];
