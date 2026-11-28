@@ -1,4 +1,5 @@
 // 游戏状态与规则：场景、任务、背包、装备、技能、商店、合成、存档。
+import { SPAWN_GUARDS, isSpawnScene, spawnAllowedFor } from './spawn.js';
 import {
   CHAPTERS, MAX_LEVEL, LEVEL_EXP, BASE_STATS, GROWTH,
   ITEMS, EQUIP_SLOTS, SKILLS, SKILL_BRANCHES,
@@ -51,6 +52,10 @@ export class Game {
     this.onUpdate = () => {};
     this.vel = { x: 0, y: 0 };
     this.stepAcc = 0;
+    this.spawnBlockedLog = [];
+    this.zoneArmed = true;
+    this.entryPos = null;
+    this.battleGracePos = null;
     this.settings = { volume: 0.7, textSpeed: 1, reduceMotion: false };
     this.loadSettings();
   }
@@ -441,7 +446,8 @@ export class Game {
 
   isBlocked(x, y) {
     if (!WALK.has(this.tileAt(x, y))) return true;
-    if (this.objectAt(x, y)) return true;
+    const obj = this.objectAt(x, y);
+    if (obj && obj.solid !== false) return true;
     if (this.npcAt(x, y)) return true;
     return false;
   }
@@ -483,6 +489,10 @@ export class Game {
       this.state.px = pos.px; this.state.py = pos.py; this.syncFeet();
     }
     this.state.world.visited[id] = 1;
+    // 进入场景先解除武装：必须真的走开一段距离，zone 才会重新生效，
+    // 避免从出口/传送点直接踩在 zone 上立刻开战。
+    this.zoneArmed = false;
+    this.entryPos = { px: this.state.px, py: this.state.py };
     this.notify('scene:' + id);
     if (!silent) {
       this.audio?.sceneMusic(scene.music);
@@ -501,7 +511,8 @@ export class Game {
 
   solidTile(tx, ty) {
     if (!WALK.has(this.tileAt(tx, ty))) return true;
-    if (this.objectAt(tx, ty)) return true;
+    const obj = this.objectAt(tx, ty);
+    if (obj && obj.solid !== false) return true;
     if (this.npcAt(tx, ty)) return true;
     return false;
   }
@@ -565,6 +576,14 @@ export class Game {
     }
 
     const moved = Math.hypot(stepX, stepY);
+    if (!this.zoneArmed && this.entryPos) {
+      const away = Math.hypot(st.px - this.entryPos.px, st.py - this.entryPos.py);
+      if (away >= SPAWN_GUARDS.entryGraceTiles) this.zoneArmed = true;
+    }
+    if (!this.zoneArmed && this.battleGracePos) {
+      const away = Math.hypot(st.px - this.battleGracePos.px, st.py - this.battleGracePos.py);
+      if (away >= SPAWN_GUARDS.entryGraceTiles) { this.zoneArmed = true; }
+    }
     st.moving = moved > 0.0005;
     if (st.moving) {
       st.stats.steps += moved;
@@ -625,15 +644,42 @@ export class Game {
     this.checkZone();
   }
 
+  // 唯一的随机/区域遭遇入口。所有前置条件都在这里，任何一条不满足都不会开战。
   checkZone() {
-    const z = this.zoneAt(this.state.x, this.state.y);
+    const scene = this.scene();
+    const st = this.state;
+    if (!scene || !st) return;
+    // 1) 场景白名单：不在 SPAWN_SCENES 里的地图永远不刷怪
+    if (!isSpawnScene(scene.id)) return;
+    // 2) 战斗/对话/菜单期间不结算
+    if (this.battle || this.ui?.blockingInput()) return;
+    // 3) 刚进场景或刚结束战斗时，需要先走开一段距离
+    if (!this.zoneArmed) return;
+    const z = this.zoneAt(st.x, st.y);
     if (!z) return;
+    // 4) zone 白名单：场景内未声明的 zone 一律忽略
+    if (!spawnAllowedFor(scene.id, z.id)) {
+      this.reportSpawnBlock(scene.id, z.id, 'zone-not-in-allowlist');
+      return;
+    }
+    // 5) 站在出口格上不触发（防止边界判断把出口算进 zone）
+    if (this.exitAt(st.x, st.y)) {
+      this.reportSpawnBlock(scene.id, z.id, 'on-exit-tile');
+      return;
+    }
     if (!this.checkCond(z.cond)) return;
     if (this.state.world.zones.includes(z.id)) return;
     if (z.hideIf && this.checkCond(z.hideIf)) return;
     if (z.once) this.state.world.zones.push(z.id);
     this.stopMoving();
     this.startBattle(z.enc, { zoneId: z.id, intro: z.intro });
+  }
+
+  reportSpawnBlock(sceneId, zoneId, reason) {
+    this.spawnBlockedLog.push({ sceneId, zoneId, reason, at: Date.now() });
+    if (this.spawnBlockedLog.length < 20) {
+      console.error(`[spawn] 已阻止刷怪：${sceneId} / ${zoneId} / ${reason}`);
+    }
   }
 
   // ---------- 交互 ----------
@@ -738,6 +784,10 @@ export class Game {
   // ---------- 战斗 ----------
   startBattle(encId, ctx = {}) {
     if (this.battle) return;
+    if (ctx.zoneId && !spawnAllowedFor(this.scene().id, ctx.zoneId)) {
+      this.reportSpawnBlock(this.scene().id, ctx.zoneId, 'startBattle-guard');
+      return;
+    }
     const enc = ENCOUNTERS[encId];
     if (!enc) return;
     this.battle = new Battle(this, encId, { ...ctx, onUpdate: () => this.ui?.renderBattle() });
@@ -750,6 +800,8 @@ export class Game {
     const b = this.battle;
     if (!b) return;
     this.battle = null;
+    this.zoneArmed = false;
+    this.battleGracePos = { px: this.state.px, py: this.state.py };
     this.ui?.hideBattle();
     if (result === 'win') {
       this.state.stats.battles += 1;

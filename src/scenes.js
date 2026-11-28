@@ -3,6 +3,8 @@
 // 's' 石地板 'w' 木地板 'p' 栈桥 '=' 石板路 '#' 石墙 'B' 砖墙 'W' 木墙 'G' 灰墙
 // 't' 松树 'o' 橙树 'b' 灌木 'r' 石块 'c' 木箱 'l' 路灯 'x' 栅栏 '+' 门
 
+import { applySpawnConfig } from './spawn.js';
+
 const R = (ch, n) => ch.repeat(n);
 const line = (w, fill, edits = {}) => {
   const a = Array(w).fill(fill);
@@ -457,7 +459,7 @@ export const SCENES = {
       { kind: 'lamp', x: 4, y: 12 }, { kind: 'lamp', x: 17, y: 4 },
     ],
     zones: [
-      { id: 'dw_boss', x: 6, y: 5, w: 10, h: 6, enc: 'boss3', cond: 'flag:q10_started', hideIf: 'defeated:boss3', once: true, intro: '水面鼓起一个巨大的泡，然后整口井开始晃动。' },
+      { id: 'dw_boss', x: 3, y: 5, w: 16, h: 6, enc: 'boss3', cond: 'flag:q10_started', hideIf: 'defeated:boss3', once: true, intro: '水面鼓起一个巨大的泡，然后整口井开始晃动。' },
     ],
     ambient: { fog: 0.5, light: 'dim' },
     music: 'chapter',
@@ -588,6 +590,10 @@ export const SCENES = {
   },
 };
 
+// 将刷怪白名单/安全区标记应用到每个场景（唯一事实来源见 src/spawn.js）
+applySpawnConfig(SCENES);
+
+
 // 装饰层：室外随机树丛/花，室内地毯。纯视觉，不参与碰撞。
 const hash2 = (x, y, s = 0) => (((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) >>> 0);
 for (const sc of Object.values(SCENES)) {
@@ -692,6 +698,14 @@ for (const [sid, list] of Object.entries(EXTRA_PROPS)) {
     const [kind, x, y, opt] = item;
     if ((sc.objects || []).some((o) => o.x === x && o.y === y)) continue;
     sc.objects.push({ kind, x, y, ...(opt || {}) });
+  }
+}
+
+// 灯泡与地面线索不参与碰撞：前者太细，后者本就铺在地上。
+// 必须在 EXTRA_PROPS 合并之后执行，否则后期补的灯仍会挡路。
+for (const scene of Object.values(SCENES)) {
+  for (const obj of scene.objects || []) {
+    if (obj.kind === 'lamp' || obj.kind === 'lore') obj.solid = false;
   }
 }
 
