@@ -41,7 +41,7 @@ export const TILE_DEFS = {
   '#': { sheet: 'tt', c: 0, r: 4 },
   '~': { sheet: 'pirate', c: 8, r: 4, big: true, shade: 'rgba(8,34,52,0.32)' },
   S:   { sheet: 'pirate', c: 4, r: 4, big: true },
-  x:   { fence: true },
+  x:   { sheet: 'tt', c: 0, r: 0 },
   T:   { sheet: 'tt', c: 4, r: 0 },
   t:   { sheet: 'tt', c: 3, r: 0 },
   b:   { sheet: 'tt', c: 5, r: 0 },

@@ -1,5 +1,5 @@
 // 游戏状态与规则：场景、任务、背包、装备、技能、商店、合成、存档。
-import { SPAWN_GUARDS, isSpawnScene, spawnAllowedFor } from './spawn.js';
+import { ENCOUNTER_GUARDS, isSpawnScene } from './spawn.js';
 import {
   CHAPTERS, MAX_LEVEL, LEVEL_EXP, BASE_STATS, GROWTH,
   ITEMS, EQUIP_SLOTS, SKILLS, SKILL_BRANCHES,
@@ -38,7 +38,7 @@ export function makeState() {
     },
     quests: {},
     flags: {},
-    world: { chests: [], taken: [], zones: [], defeated: {}, visited: {} },
+    world: { chests: [], taken: [], encounters: [], defeated: {}, visited: {} },
     stats: { battles: 0, steps: 0 },
   };
 }
@@ -53,7 +53,8 @@ export class Game {
     this.vel = { x: 0, y: 0 };
     this.stepAcc = 0;
     this.spawnBlockedLog = [];
-    this.zoneArmed = true;
+    this.encounterArmed = true;
+    this.pendingEncounter = null;
     this.entryPos = null;
     this.battleGracePos = null;
     this.settings = { volume: 0.7, textSpeed: 1, reduceMotion: false };
@@ -461,9 +462,7 @@ export class Game {
     return this.scene().exits.find((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h);
   }
 
-  zoneAt(x, y) {
-    return this.scene().zones.find((z) => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h);
-  }
+  encounterCenter(p) { return { x: p.x + 0.5, y: p.y + 0.5 }; }
 
   placeAt(x, y, dir) {
     const st = this.state;
@@ -489,9 +488,11 @@ export class Game {
       this.state.px = pos.px; this.state.py = pos.py; this.syncFeet();
     }
     this.state.world.visited[id] = 1;
-    // 进入场景先解除武装：必须真的走开一段距离，zone 才会重新生效，
-    // 避免从出口/传送点直接踩在 zone 上立刻开战。
-    this.zoneArmed = false;
+    // 进入场景先解除武装：必须真的走开一段距离，标记才会重新生效，
+    // 避免从出口/传送点直接贴到敌人身上立刻开战。
+    this.encounterArmed = false;
+    this.pendingEncounter = null;
+    this.rearmDist = ENCOUNTER_GUARDS.entryGraceTiles;
     this.entryPos = { px: this.state.px, py: this.state.py };
     this.notify('scene:' + id);
     if (!silent) {
@@ -499,7 +500,6 @@ export class Game {
       this.ui?.onSceneEnter(scene);
       this.ui?.renderWorld();
       this.ui?.refreshHud();
-      this.checkZone();
     }
     this.ui?.refreshQuestTracker();
   }
@@ -576,13 +576,11 @@ export class Game {
     }
 
     const moved = Math.hypot(stepX, stepY);
-    if (!this.zoneArmed && this.entryPos) {
-      const away = Math.hypot(st.px - this.entryPos.px, st.py - this.entryPos.py);
-      if (away >= SPAWN_GUARDS.entryGraceTiles) this.zoneArmed = true;
-    }
-    if (!this.zoneArmed && this.battleGracePos) {
-      const away = Math.hypot(st.px - this.battleGracePos.px, st.py - this.battleGracePos.py);
-      if (away >= SPAWN_GUARDS.entryGraceTiles) { this.zoneArmed = true; }
+    if (!this.encounterArmed) {
+      const ref = this.entryPos || this.battleGracePos;
+      if (!ref || Math.hypot(st.px - ref.px, st.py - ref.py) >= (this.rearmDist || ENCOUNTER_GUARDS.entryGraceTiles)) {
+        this.encounterArmed = true;
+      }
     }
     st.moving = moved > 0.0005;
     if (st.moving) {
@@ -605,6 +603,7 @@ export class Game {
       }
       this.afterMove();
     }
+    this.checkEncounters();
     return st.moving;
   }
 
@@ -641,44 +640,81 @@ export class Game {
   afterMove() {
     this.ui?.renderWorld();
     this.ui?.refreshHud();
-    this.checkZone();
+    this.checkEncounters();
   }
 
-  // 唯一的随机/区域遭遇入口。所有前置条件都在这里，任何一条不满足都不会开战。
-  checkZone() {
+  // 当前场景里满足条件、尚未击败的敌人标记
+  activeEncounters() {
+    const scene = this.scene();
+    if (!scene || !scene.encounters) return [];
+    const done = this.state.world?.encounters || [];
+    return scene.encounters.filter((p) => {
+      if (!this.checkCond(p.cond)) return false;
+      if (p.once && done.includes(p.id)) return false;
+      if (p.hideIf && this.checkCond(p.hideIf)) return false;
+      return true;
+    });
+  }
+
+  encounterDistance(p) {
+    const st = this.state;
+    const c = this.encounterCenter(p);
+    return Math.hypot(st.px - c.x, st.py - c.y);
+  }
+
+  // 标记与玩家之间不能隔着墙：沿线段采样，遇到实心格就放弃
+  hasLineOfSight(x0, y0, x1, y1) {
+    const d = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.max(1, Math.ceil(d / 0.25));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const tx = Math.floor(x0 + (x1 - x0) * t);
+      const ty = Math.floor(y0 + (y1 - y0) * t);
+      if (this.solidTile(tx, ty)) return false;
+    }
+    return true;
+  }
+
+  // 唯一的遭遇入口：可见标记 + 接触距离 + 视线 + 宽限
+  checkEncounters() {
     const scene = this.scene();
     const st = this.state;
     if (!scene || !st) return;
-    // 1) 场景白名单：不在 SPAWN_SCENES 里的地图永远不刷怪
-    if (!isSpawnScene(scene.id)) return;
-    // 2) 战斗/对话/菜单期间不结算
+    if (scene.safe || !isSpawnScene(scene.id)) return;
+    if (!scene.encounters?.length) return;
     if (this.battle || this.ui?.blockingInput()) return;
-    // 3) 刚进场景或刚结束战斗时，需要先走开一段距离
-    if (!this.zoneArmed) return;
-    const z = this.zoneAt(st.x, st.y);
-    if (!z) return;
-    // 4) zone 白名单：场景内未声明的 zone 一律忽略
-    if (!spawnAllowedFor(scene.id, z.id)) {
-      this.reportSpawnBlock(scene.id, z.id, 'zone-not-in-allowlist');
+    if (!this.encounterArmed) return;
+    for (const p of this.activeEncounters()) {
+      const c = this.encounterCenter(p);
+      const r = p.boss ? ENCOUNTER_GUARDS.bossRadius : ENCOUNTER_GUARDS.contactRadius;
+      if (Math.hypot(st.px - c.x, st.py - c.y) > r) continue;
+      if (this.exitAt(Math.floor(st.px), Math.floor(st.py))) continue;
+      if (!this.hasLineOfSight(st.px, st.py, c.x, c.y)) continue;
+      this.pendingEncounter = p;
+      this.stopMoving();
+      this.startBattle(p.enc, { encounterId: p.id, intro: p.intro });
       return;
     }
-    // 5) 站在出口格上不触发（防止边界判断把出口算进 zone）
-    if (this.exitAt(st.x, st.y)) {
-      this.reportSpawnBlock(scene.id, z.id, 'on-exit-tile');
-      return;
-    }
-    if (!this.checkCond(z.cond)) return;
-    if (this.state.world.zones.includes(z.id)) return;
-    if (z.hideIf && this.checkCond(z.hideIf)) return;
-    if (z.once) this.state.world.zones.push(z.id);
-    this.stopMoving();
-    this.startBattle(z.enc, { zoneId: z.id, intro: z.intro });
   }
 
-  reportSpawnBlock(sceneId, zoneId, reason) {
-    this.spawnBlockedLog.push({ sceneId, zoneId, reason, at: Date.now() });
+  // 调试/测试：返回当前场景的标记状态
+  spawnReport() {
+    const scene = this.scene();
+    if (!scene) return null;
+    const active = this.activeEncounters().map((p) => p.id);
+    return {
+      sceneId: scene.id,
+      safe: !!scene.safe,
+      total: (scene.encounters || []).length,
+      active,
+      defeated: (this.state.world?.encounters || []).slice(),
+    };
+  }
+
+  reportSpawnBlock(sceneId, encounterId, reason) {
+    this.spawnBlockedLog.push({ sceneId, encounterId, reason, at: Date.now() });
     if (this.spawnBlockedLog.length < 20) {
-      console.error(`[spawn] 已阻止刷怪：${sceneId} / ${zoneId} / ${reason}`);
+      console.error(`[spawn] 已阻止开战：${sceneId} / ${encounterId} / ${reason}`);
     }
   }
 
@@ -784,8 +820,15 @@ export class Game {
   // ---------- 战斗 ----------
   startBattle(encId, ctx = {}) {
     if (this.battle) return;
-    if (ctx.zoneId && !spawnAllowedFor(this.scene().id, ctx.zoneId)) {
-      this.reportSpawnBlock(this.scene().id, ctx.zoneId, 'startBattle-guard');
+    if (ctx.encounterId) {
+      const scene = this.scene();
+      const p = (scene?.encounters || []).find((x) => x.id === ctx.encounterId);
+      if (!p || !this.activeEncounters().some((x) => x.id === p.id)) {
+        this.reportSpawnBlock(scene?.id || '?', ctx.encounterId, 'encounter-not-active');
+        return;
+      }
+    } else if (!ctx.scripted) {
+      this.reportSpawnBlock(this.scene()?.id || '?', encId, 'unregistered-battle');
       return;
     }
     const enc = ENCOUNTERS[encId];
@@ -799,9 +842,17 @@ export class Game {
   finishBattle(result) {
     const b = this.battle;
     if (!b) return;
+    const wasRepeatable = this.pendingEncounter && this.pendingEncounter.once === false;
     this.battle = null;
-    this.zoneArmed = false;
+    this.encounterArmed = false;
     this.battleGracePos = { px: this.state.px, py: this.state.py };
+    this.rearmDist = wasRepeatable ? 2.4 : ENCOUNTER_GUARDS.entryGraceTiles;
+    if (result === 'win' && this.pendingEncounter) {
+      const p = this.pendingEncounter;
+      const done = this.state.world.encounters || (this.state.world.encounters = []);
+      if (p.once && !done.includes(p.id)) done.push(p.id);
+    }
+    this.pendingEncounter = null;
     this.ui?.hideBattle();
     if (result === 'win') {
       this.state.stats.battles += 1;
@@ -969,6 +1020,19 @@ export class Game {
   }
 
   // ---------- 存档 ----------
+  normalizeState() {
+    this.state.version = 2;
+    if (!this.state.stats) this.state.stats = { battles: 0, steps: 0 };
+    const w = this.state.world || (this.state.world = {});
+    w.chests = w.chests || [];
+    w.taken = w.taken || [];
+    w.defeated = w.defeated || {};
+    w.visited = w.visited || {};
+    // 旧档只有 world.zones（区域 id）；迁移为「已击败标记」列表
+    if (!Array.isArray(w.encounters)) w.encounters = Array.isArray(w.zones) ? w.zones.slice() : [];
+    delete w.zones;
+  }
+
   allSaves() {
     try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) { return {}; }
   }
@@ -1011,8 +1075,7 @@ export class Game {
     const d = saves[slot];
     if (!d || !d.state) { this.toast('存档为空。', 'warn'); return false; }
     this.state = JSON.parse(JSON.stringify(d.state));
-    this.state.version = 2;
-    if (!this.state.stats) this.state.stats = { battles: 0, steps: 0 };
+    this.normalizeState();
     if (!Number.isFinite(this.state.px)) this.state.px = this.state.x + 0.5;
     if (!Number.isFinite(this.state.py)) this.state.py = this.state.y + 0.5;
     this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, px: this.state.px, py: this.state.py, dir: this.state.dir });
@@ -1034,8 +1097,7 @@ export class Game {
       const st = data.state || data;
       if (!st || !st.hero || !st.sceneId) throw new Error('bad save');
       this.state = st;
-      this.state.version = 2;
-      if (!this.state.stats) this.state.stats = { battles: 0, steps: 0 };
+      this.normalizeState();
       if (!Number.isFinite(this.state.px)) this.state.px = this.state.x + 0.5;
     if (!Number.isFinite(this.state.py)) this.state.py = this.state.y + 0.5;
     this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, px: this.state.px, py: this.state.py, dir: this.state.dir });

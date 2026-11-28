@@ -1,6 +1,6 @@
 // Canvas 世界渲染：地形、物件、角色、雾与灯光。
-import { images, TILE_DEFS, CHAR_BASES, SPRITES, charCanvas, spriteCanvas, TILE, SCALE, PX_W, PX_H } from './assets.js';
-import { QUESTS } from './data.js';
+import { images, TILE_DEFS, CHAR_BASES, SPRITES, charCanvas, spriteCanvas, enemyCanvas, TILE, SCALE, PX_W, PX_H } from './assets.js';
+import { QUESTS, ENCOUNTERS } from './data.js';
 
 const TS = TILE * SCALE;
 const WALK_TILES = new Set(['.', ',', 'f', 'd', 'S', 's', 'w', 'p', '=', '+']);
@@ -15,6 +15,7 @@ export class Renderer {
     this.camReady = false;
     this.camScene = null;
     this.sprites = new Map();
+    this.enemySprites = new Map();
     this.lastPos = { x: 0, y: 0 };
     this.walk = 0;
     this.resize();
@@ -106,6 +107,7 @@ export class Renderer {
     ctx.translate(-Math.round(this.cam.x), -Math.round(this.cam.y));
 
     this.drawTiles(scene, ctx);
+    this.drawBorderHedge(scene, ctx);
     this.drawRugs(scene, ctx);
     this.drawDepth(scene, ctx);
     this.drawAmbientLights(scene, ctx);
@@ -313,10 +315,6 @@ export class Renderer {
         const ch = scene.map[y][x];
         const dx = x * TS, dy = y * TS;
         const def = TILE_DEFS[ch] || TILE_DEFS['#'];
-        if (def.fence) {
-          this.drawFence(ctx, dx, dy);
-          continue;
-        }
         if (def.proc) {
           this.drawFloor(ctx, dx, dy, def.proc, x, y);
           continue;
@@ -508,6 +506,33 @@ export class Renderer {
     }
   }
 
+  drawBorderHedge(scene, ctx) {
+    const h = scene.map.length, w = scene.map[0].length;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (scene.map[y][x] !== 'x') continue;
+        this.drawHedge(ctx, x * TS, y * TS, x, y);
+      }
+    }
+  }
+
+  drawHedge(ctx, dx, dy, tx, ty) {
+    const h = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
+    const dark = h % 3 === 0;
+    ctx.fillStyle = dark ? '#1e3a22' : '#264a28';
+    ctx.beginPath();
+    ctx.ellipse(dx + TS / 2, dy + TS * 0.62, TS * 0.52, TS * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = dark ? '#2c5230' : '#356038';
+    ctx.beginPath();
+    ctx.ellipse(dx + TS / 2, dy + TS * 0.5, TS * 0.44, TS * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(150,190,120,0.18)';
+    for (let i = 0; i < 3; i++) {
+      ctx.fillRect(dx + 8 + ((h >> (i * 4)) % (TS - 16)), dy + TS * 0.4 + (i % 2) * 6, 3, 3);
+    }
+  }
+
   drawFence(ctx, dx, dy) {
     ctx.fillStyle = '#5b3a2a';
     ctx.fillRect(dx + 4, dy + 12, TS - 8, 8);
@@ -565,6 +590,9 @@ export class Renderer {
         y: o.y + 0.66, x: o.x + 0.5, tall: tallKinds.has(o.kind),
         draw: () => this.drawObject(scene, o, ctx),
       });
+    }
+    for (const p of this.game.activeEncounters()) {
+      list.push({ y: p.y + 0.55, x: p.x + 0.5, tall: true, draw: () => this.drawEncounter(p, ctx) });
     }
     for (const n of scene.npcs) {
       if (!this.game.checkCond(n.cond)) continue;
@@ -706,6 +734,62 @@ export class Renderer {
       case 'manhole': return this.drawManhole(ctx, x, y);
       case 'lens': return this.drawLens(ctx, x, y);
       default: return null;
+    }
+  }
+
+  enemySprite(id) {
+    if (!this.enemySprites) this.enemySprites = new Map();
+    if (!this.enemySprites.has(id)) this.enemySprites.set(id, enemyCanvas(id));
+    return this.enemySprites.get(id);
+  }
+
+  drawEncounter(p, ctx) {
+    const def = ENCOUNTERS[p.enc];
+    if (!def) return;
+    const px = p.x * TS, py = p.y * TS;
+    const size = p.boss ? TS * 2.15 : TS * 1.35;
+    const ids = (def.enemies || []).slice(0, 3);
+    const gap = size * 0.72;
+    const total = gap * (ids.length - 1);
+    const bob = this.game.settings?.reduceMotion ? 0 : Math.sin(this.time * 2.2 + p.x) * 2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath();
+    ctx.ellipse(px + TS / 2, py + TS + 6, size * 0.42, size * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (p.boss) {
+      const pulse = this.game.settings?.reduceMotion ? 0.35 : 0.28 + Math.sin(this.time * 3) * 0.12;
+      const g = ctx.createRadialGradient(px + TS / 2, py + TS / 2, 4, px + TS / 2, py + TS / 2, size * 0.95);
+      g.addColorStop(0, `rgba(150,40,36,${pulse})`);
+      g.addColorStop(1, 'rgba(150,40,36,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(px - size, py - size, TS + size * 2, TS + size * 2);
+    }
+    ids.forEach((id, i) => {
+      const c = this.enemySprite(id);
+      if (!c) return;
+      const cx = px + TS / 2 - total / 2 + gap * i;
+      ctx.drawImage(c, 0, 0, 16, 16, cx - size / 2, py + TS - size + 4 + bob, size, size);
+    });
+    ctx.restore();
+    const dist = this.game.encounterDistance(p);
+    if (dist < 3.4) {
+      const n = (def.enemies || []).length;
+      ctx.font = '600 12px "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(6,10,12,0.85)';
+      const label = n > 1 ? `${def.name} ×${n}` : def.name;
+      ctx.strokeText(label, px + TS / 2, py - 8);
+      ctx.fillStyle = p.boss ? '#e0b464' : '#d8e2dd';
+      ctx.fillText(label, px + TS / 2, py - 8);
+      if (dist < 2.2 && !this.game.settings?.reduceMotion) {
+        const t = Math.abs(Math.sin(this.time * 4));
+        ctx.fillStyle = `rgba(232,192,96,${0.55 + t * 0.45})`;
+        ctx.font = '700 14px "Noto Sans SC", sans-serif';
+        ctx.strokeText('!', px + TS / 2, py - 26 - t * 3);
+        ctx.fillText('!', px + TS / 2, py - 26 - t * 3);
+      }
     }
   }
 

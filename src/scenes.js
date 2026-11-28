@@ -128,6 +128,7 @@ const undergroundMap = (() => {
     let row;
     if (y === 0) row = line(28, '#', { 24: '++' });
     else if (y === 1) row = line(28, '#', { 2: R('s', 19), 22: 'ss', 24: 'ss' });
+    else if (y === 4 || y === 5) row = line(28, '#', { 2: R('s', 19), 21: 'ss', 22: 'ss' });
     else if (y >= 2 && y <= 5) row = line(28, '#', { 2: R('s', 19), 22: 'ss' });
     else if (y === 6) row = line(28, '#', { 2: R('s', 19), 22: 'ss' });
     else if (y === 7 || y === 8) row = line(28, '#', { 22: 'ss' });
@@ -147,7 +148,8 @@ const deepwellMap = (() => {
   const m = [line(22, '#', { 10: '++' })];
   for (let y = 1; y < 15; y++) {
     let row;
-    if (y <= 3) row = line(22, '#', { 4: R('s', 14) });
+    if (y === 3) row = line(22, '#', { 3: R('s', 16) });
+    else if (y <= 3) row = line(22, '#', { 4: R('s', 14) });
     else if (y <= 11) row = line(22, '#', { 3: 's', 4: R('~', 14), 18: 's' });
     else row = line(22, '#', { 4: R('s', 14) });
     m.push(row);
@@ -259,7 +261,6 @@ export const SCENES = {
       { kind: 'crate', x: 2, y: 14 }, { kind: 'crate', x: 25, y: 14 }, { kind: 'barrel', x: 24, y: 4 },
       { kind: 'lamp', x: 20, y: 11 }, { kind: 'lamp', x: 6, y: 11 },
     ],
-    zones: [],
     ambient: { fog: 0.35, light: 'warm' },
     music: 'chapter',
   },
@@ -277,10 +278,6 @@ export const SCENES = {
       { kind: 'crate', x: 5, y: 2 }, { kind: 'crate', x: 6, y: 2 }, { kind: 'barrel', x: 6, y: 3 },
       { kind: 'lore', id: 'yard_poster', x: 3, y: 14, label: '褪色海报', text: `一张寻人启事：\n「沈砚，灯塔守望，三十年前九月十七日夜出海未归。\n若有人见过他，请把信送到灯塔。」\n纸角被人反复摸过，已经起毛。` },
       { kind: 'crate', x: 24, y: 13 }, { kind: 'barrel', x: 23, y: 15 },
-    ],
-    zones: [
-      { id: 'yard_bats', x: 18, y: 5, w: 6, h: 4, enc: 'bats2', cond: 'flag:yard_bats_ready', once: true, intro: '你靠近信箱时，头顶传来翅膀拍打铁皮的声音。' },
-      { id: 'yard_mud', x: 9, y: 11, w: 5, h: 3, enc: 'mud2', cond: 'flag:q4_started', hideIf: 'defeated:fogmud', intro: '两团雾泥从墙角的排水口挤出来。' },
     ],
     ambient: { fog: 0.62, light: 'cold' },
     music: 'chapter',
@@ -306,9 +303,6 @@ export const SCENES = {
       { kind: 'lamp', x: 13, y: 5 }, { kind: 'lamp', x: 13, y: 13 },
       { kind: 'lore', id: 'dock_buoy', x: 17, y: 6, label: '浮标', text: `浮标上缠着海草和一段断绳。绳结是灯塔守望常用的双环结。` },
     ],
-    zones: [
-      { id: 'dock_drunk', x: 6, y: 9, w: 4, h: 3, enc: 'drunk1', cond: 'flag:q2_started', once: true, intro: '一个醉汉从货堆后晃出来，挡住了去仓库的路。' },
-    ],
     ambient: { fog: 0.7, light: 'cold' },
     music: 'chapter',
   },
@@ -324,9 +318,6 @@ export const SCENES = {
       { kind: 'crate', x: 4, y: 12 }, { kind: 'crate', x: 5, y: 12 }, { kind: 'crate', x: 6, y: 12 },
       { kind: 'crate', x: 18, y: 12 }, { kind: 'crate', x: 19, y: 12 }, { kind: 'barrel', x: 18, y: 13 },
       { kind: 'lamp', x: 11, y: 8 }, { kind: 'lamp', x: 6, y: 7 },
-    ],
-    zones: [
-      { id: 'wh_boss', x: 8, y: 3, w: 8, h: 5, enc: 'boss1', cond: 'flag:q2_started', hideIf: 'defeated:boss1', once: true, intro: '仓库深处的雾忽然浓了一倍。' },
     ],
     ambient: { fog: 0.5, light: 'dim' },
     music: 'chapter',
@@ -354,10 +345,6 @@ export const SCENES = {
       { kind: 'manhole', x: 24, y: 12, label: '地下邮道入口', to: 'underground', cond: 'chapter3', locked: '井盖被海关的封条压死了。第三章才用得着。' },
       { kind: 'crate', x: 2, y: 12 }, { kind: 'barrel', x: 3, y: 12 },
     ],
-    zones: [
-      { id: 'os_thieves', x: 12, y: 8, w: 6, h: 3, enc: 'fake1', cond: 'flag:q7_started', once: true, intro: '穿邮差制服的人从钟楼台阶后走出来，脚步没有声音。' },
-      { id: 'os_rust', x: 19, y: 10, w: 5, h: 3, enc: 'rust2', cond: 'chapter2', once: true, intro: '锈邮差提着空邮包，在雾里慢慢转过头。' },
-    ],
     ambient: { fog: 0.66, light: 'cold' },
     music: 'chapter',
   },
@@ -374,9 +361,6 @@ export const SCENES = {
       { kind: 'lore', id: 'ct_pendulum', x: 11, y: 2, label: '钟摆', text: `钟摆停在三点十七分。摆锤上刻着一行小字：\n「不是所有停下的东西都坏了。有些是在等。」` },
       { kind: 'lamp', x: 4, y: 11 }, { kind: 'lamp', x: 17, y: 11 },
       { kind: 'crate', x: 16, y: 3 }, { kind: 'crate', x: 17, y: 3 },
-    ],
-    zones: [
-      { id: 'ct_boss', x: 7, y: 2, w: 8, h: 5, enc: 'boss2', cond: 'flag:q6_started', hideIf: 'defeated:boss2', once: true, intro: '守夜人的灯从齿轮之间照下来。' },
     ],
     ambient: { fog: 0.4, light: 'dim' },
     music: 'chapter',
@@ -400,9 +384,6 @@ export const SCENES = {
       { kind: 'sign', x: 24, y: 11, text: `木牌：\n「市场 · 雾季照常」\n下面一行小字：「旧货摊收旧信，按斤称。」` },
       { kind: 'crate', x: 8, y: 15 }, { kind: 'crate', x: 9, y: 15 }, { kind: 'barrel', x: 10, y: 15 },
     ],
-    zones: [
-      { id: 'mk_thieves', x: 15, y: 9, w: 5, h: 3, enc: 'thief2', cond: 'flag:q7_started', once: true, intro: '有人撞了你一下，手已经伸进邮包。' },
-    ],
     ambient: { fog: 0.5, light: 'warm' },
     music: 'chapter',
   },
@@ -418,7 +399,6 @@ export const SCENES = {
       { kind: 'crate', x: 3, y: 10 }, { kind: 'crate', x: 4, y: 10 }, { kind: 'barrel', x: 17, y: 10 },
       { kind: 'lamp', x: 7, y: 3 }, { kind: 'lamp', x: 15, y: 10 },
     ],
-    zones: [],
     ambient: { fog: 0.25, light: 'warm' },
     music: 'chapter',
   },
@@ -439,10 +419,6 @@ export const SCENES = {
       { kind: 'crate', x: 9, y: 6 }, { kind: 'crate', x: 9, y: 7 }, { kind: 'barrel', x: 16, y: 13 },
       { kind: 'lamp', x: 3, y: 3 }, { kind: 'lamp', x: 16, y: 3 }, { kind: 'lamp', x: 19, y: 8 }, { kind: 'lamp', x: 3, y: 13 },
     ],
-    zones: [
-      { id: 'ug_fake', x: 11, y: 4, w: 6, h: 2, enc: 'fake2', cond: 'flag:q12_started', once: true, intro: '假邮差从阴影里走出来，邮包里塞满别人的信。' },
-      { id: 'ug_smugglers', x: 3, y: 8, w: 6, h: 3, enc: 'smuggler2', cond: 'flag:q11_started', once: true, intro: '两个走私客从货箱后站起来。' },
-    ],
     ambient: { fog: 0.55, light: 'dim' },
     music: 'chapter',
   },
@@ -457,9 +433,6 @@ export const SCENES = {
       { kind: 'lore', id: 'dw_rope', x: 3, y: 4, label: '井绳', text: `井绳上挂着三十年前的铜牌，牌上刻着水位：\n「九月十七，潮至塔顶。」` },
       { kind: 'chest', id: 'dw_chest', x: 18, y: 12, loot: [['seaglass', 2], ['whaleoil', 1]] },
       { kind: 'lamp', x: 4, y: 12 }, { kind: 'lamp', x: 17, y: 4 },
-    ],
-    zones: [
-      { id: 'dw_boss', x: 3, y: 5, w: 16, h: 6, enc: 'boss3', cond: 'flag:q10_started', hideIf: 'defeated:boss3', once: true, intro: '水面鼓起一个巨大的泡，然后整口井开始晃动。' },
     ],
     ambient: { fog: 0.5, light: 'dim' },
     music: 'chapter',
@@ -482,9 +455,6 @@ export const SCENES = {
       { kind: 'crate', x: 2, y: 14 }, { kind: 'crate', x: 25, y: 14 },
       { kind: 'lamp', x: 4, y: 6 }, { kind: 'lamp', x: 23, y: 6 }, { kind: 'lamp', x: 4, y: 12 }, { kind: 'lamp', x: 23, y: 12 },
     ],
-    zones: [
-      { id: 'cu_dolls', x: 6, y: 3, w: 6, h: 3, enc: 'guard2', cond: 'flag:q9_started', once: true, intro: '大厅两侧的傀儡同时发出上弦的声音。' },
-    ],
     ambient: { fog: 0.4, light: 'cold' },
     music: 'chapter',
   },
@@ -500,9 +470,6 @@ export const SCENES = {
       { kind: 'lore', id: 'ar_shelf', x: 4, y: 3, label: '档案架', text: `整排档案都写着同一个日期：九月十七。\n每一份的结论都被墨水涂掉，只剩一句：「不予记载。」` },
       { kind: 'chest', id: 'ar_chest', x: 3, y: 12, loot: [['old_stamp', 1], ['ink', 2]] },
       { kind: 'lamp', x: 8, y: 6 }, { kind: 'lamp', x: 16, y: 9 },
-    ],
-    zones: [
-      { id: 'ar_guard', x: 14, y: 6, w: 6, h: 3, enc: 'guard2', cond: 'flag:q10_started', once: true, intro: '档案架之间，海关傀儡睁开了眼。' },
     ],
     ambient: { fog: 0.3, light: 'dim' },
     music: 'chapter',
@@ -523,9 +490,6 @@ export const SCENES = {
       { kind: 'chest', id: 'wb_chest', x: 4, y: 13, loot: [['whaleoil', 2], ['rust', 2]] },
       { kind: 'crate', x: 9, y: 12 }, { kind: 'barrel', x: 10, y: 12 },
       { kind: 'lamp', x: 3, y: 11 }, { kind: 'sign', x: 12, y: 9, text: `木牌：\n「沉船湾 · 禁止打捞」\n「禁止」两个字被海浪磨得几乎看不见。` },
-    ],
-    zones: [
-      { id: 'wb_smuggler', x: 8, y: 9, w: 5, h: 3, enc: 'smuggler2', cond: 'flag:q13_started', once: true, intro: '走私客从沉船后面绕出来，刀上还沾着盐。' },
     ],
     ambient: { fog: 0.72, light: 'cold' },
     music: 'chapter',
@@ -548,7 +512,6 @@ export const SCENES = {
       { kind: 'chest', id: 'sc_chest', x: 16, y: 12, loot: [['seaglass', 3], ['tide_brew', 1]] },
       { kind: 'lamp', x: 7, y: 11 },
     ],
-    zones: [],
     ambient: { fog: 0.55, light: 'dim' },
     music: 'chapter',
   },
@@ -567,7 +530,6 @@ export const SCENES = {
       { kind: 'chest', id: 'lh_chest', x: 3, y: 10, loot: [['whaleoil', 2], ['flare', 2]] },
       { kind: 'lamp', x: 6, y: 7 }, { kind: 'lamp', x: 15, y: 11 },
     ],
-    zones: [],
     ambient: { fog: 0.35, light: 'warm' },
     music: 'chapter',
   },
@@ -581,9 +543,6 @@ export const SCENES = {
       { kind: 'lens', id: 'tt_lens', x: 10, y: 4, label: '灯塔透镜', ending: true },
       { kind: 'lore', id: 'tt_railing', x: 3, y: 3, label: '栏杆', text: `栏杆上挂着几十个旧邮牌，每个牌子上都有名字和日期。\n最新的一块是空的。` },
       { kind: 'lamp', x: 3, y: 9 }, { kind: 'lamp', x: 16, y: 9 },
-    ],
-    zones: [
-      { id: 'tt_boss', x: 6, y: 2, w: 8, h: 4, enc: 'boss4', cond: 'flag:q14_started', hideIf: 'defeated:boss4', once: true, intro: '透镜里的光被一团影子吞掉了。' },
     ],
     ambient: { fog: 0.8, light: 'cold' },
     music: 'chapter',
@@ -665,7 +624,7 @@ const EXTRA_PROPS = {
 维修申请已提交，等待批复。」墨迹很新。` }],
   ],
   deepwell: [
-    ['crate', 3, 3], ['barrel', 18, 3], ['lamp', 7, 8], ['lamp', 14, 8], ['crate', 3, 12],
+    ['crate', 6, 3], ['barrel', 15, 3], ['lamp', 7, 8], ['lamp', 14, 8], ['crate', 5, 12],
   ],
   apartment: [
     ['crate', 2, 3], ['barrel', 18, 3], ['lamp', 5, 9], ['lamp', 16, 9],

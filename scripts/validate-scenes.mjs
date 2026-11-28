@@ -34,10 +34,7 @@ for (const [id, sc] of Object.entries(SCENES)) {
     if (o.x == null || o.y == null) fail(`${id} 物件 ${o.kind}/${o.id} 缺少坐标`);
     else if (o.x < 0 || o.y < 0 || o.x >= w || o.y >= rows.length) fail(`${id} 物件 ${o.kind}/${o.id} 越界 (${o.x},${o.y})`);
   }
-  for (const z of sc.zones) {
-    if (z.x + z.w > w || z.y + z.h > rows.length) fail(`${id} 区域 ${z.id} 越界`);
-  }
-  console.log(`· ${id.padEnd(12)} ${w}×${rows.length}  npc:${sc.npcs.length} obj:${sc.objects.length} zone:${sc.zones.length}`);
+  console.log(`· ${id.padEnd(12)} ${w}×${rows.length}  npc:${sc.npcs.length} obj:${sc.objects.length} enc:${(sc.encounters || []).length}`);
 }
 
 console.log(errors ? `\n${errors} 个问题` : '\n全部通过');
