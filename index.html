@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="《雾港来信》——一部关于记忆、雾与最后一封信的浏览器像素叙事 RPG。" />
+<meta name="theme-color" content="#0a0f12" />
+<title>雾港来信 · The Fogport Letters</title>
+<link rel="icon" href="assets/icons/book_closed.png" />
+<link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <main id="stage" aria-label="游戏画面">
+    <canvas id="world" width="1008" height="624"></canvas>
+    <div id="fog-layer" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-chapter"><span id="hud-chapter">第一章</span><i></i><span id="hud-area">邮局区</span></div>
+        <div class="hud-scene" id="hud-scene">雾港邮局 · 大厅</div>
+      </div>
+      <div class="hud-bars">
+        <div class="bar hp"><span class="bar-label">生命</span><div class="bar-track"><div class="bar-fill" id="hp-fill"></div></div><span class="bar-num" id="hp-num">60/60</span></div>
+        <div class="bar mp"><span class="bar-label">精力</span><div class="bar-track"><div class="bar-fill" id="mp-fill"></div></div><span class="bar-num" id="mp-num">20/20</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-gold"><img src="assets/icons/pouch.png" alt="" /><span id="gold-num">0</span></div>
+        <div class="hud-level">Lv.<span id="level-num">1</span></div>
+        <button class="icon-btn" id="btn-menu" title="菜单 (Tab / M)" aria-label="打开菜单"><img src="assets/icons/notepad.png" alt="" /></button>
+      </div>
+    </header>
+
+    <div id="quest-tracker" class="hidden">
+      <div class="qt-title">当前任务</div>
+      <div id="qt-body"></div>
+    </div>
+
+    <div id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text"></span></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="fade" class="hidden"></div>
+  </main>
+
+  <!-- 标题页 -->
+  <section id="title-screen" class="screen title-screen">
+    <div class="title-sea" aria-hidden="true">
+      <img class="title-ship" src="assets/sprites/ship2.png" alt="" />
+    </div>
+    <div class="title-inner">
+      <p class="title-eyebrow">一则关于雾、记忆与投递的故事</p>
+      <h1 class="game-title">雾港来信</h1>
+      <p class="game-subtitle">THE FOGPORT LETTERS</p>
+      <div class="title-menu">
+        <button class="btn primary" id="btn-new">开始新游戏</button>
+        <button class="btn" id="btn-continue">继续游戏</button>
+        <button class="btn" id="btn-load-title">读取存档</button>
+        <button class="btn ghost" id="btn-credits">素材来源</button>
+      </div>
+      <p class="title-note">键盘：WASD / 方向键移动 · E / 空格互动 · Tab 菜单 · Esc 返回<br />建议开启声音。全部美术与音效均为 CC0 或 OFL 授权，详见素材来源页。</p>
+    </div>
+    <div class="title-footer"><span>v1.0</span><span>Kenney 公开素材 · Noto Sans SC</span></div>
+  </section>
+
+  <!-- 存档选择 -->
+  <section id="save-screen" class="screen save-screen hidden">
+    <div class="save-head">
+      <button class="icon-btn back" id="btn-save-back" aria-label="返回"><img src="assets/icons/arrow_left.png" alt="" onerror="this.style.display='none'" />←</button>
+      <h2>存档</h2>
+      <p>三个手动存档位与两个自动存档位。存档保存在本机浏览器中，可导出为文件备份。</p>
+    </div>
+    <div id="save-slots" class="save-slots"></div>
+  </section>
+
+  <!-- 对话 -->
+  <section id="dialogue" class="dialogue hidden" aria-live="polite">
+    <div class="dlg-portrait"><img id="dlg-portrait-img" alt="" /></div>
+    <div class="dlg-main">
+      <div class="dlg-name" id="dlg-name">艾琳</div>
+      <p class="dlg-text" id="dlg-text"></p>
+      <div class="dlg-choices" id="dlg-choices"></div>
+      <div class="dlg-next" id="dlg-next">按 E 继续 ▾</div>
+    </div>
+  </section>
+
+  <!-- 菜单 -->
+  <section id="menu" class="overlay hidden">
+    <div class="panel menu-panel">
+      <div class="panel-head">
+        <h2 id="menu-title">邮差手册</h2>
+        <button class="icon-btn close" id="btn-menu-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="menu-layout">
+        <nav class="menu-tabs" id="menu-tabs">
+          <button data-tab="quests" class="active">任务日志</button>
+          <button data-tab="bag">背包</button>
+          <button data-tab="equip">装备</button>
+          <button data-tab="skills">技能树</button>
+          <button data-tab="craft">合成</button>
+          <button data-tab="save">存档</button>
+          <button data-tab="settings">设置</button>
+          <button data-tab="credits">素材来源</button>
+        </nav>
+        <div class="menu-body" id="menu-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 商店 -->
+  <section id="shop" class="overlay hidden">
+    <div class="panel shop-panel">
+      <div class="panel-head">
+        <h2 id="shop-title">商店</h2>
+        <div class="shop-gold">持有 <img src="assets/icons/pouch.png" alt="" /><span id="shop-gold">0</span></div>
+        <button class="icon-btn close" id="btn-shop-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="shop-layout">
+        <div class="shop-col">
+          <h3>购买</h3>
+          <div id="shop-buy" class="shop-list"></div>
+        </div>
+        <div class="shop-col">
+          <h3>出售 <small>收购价为售价的 50%</small></h3>
+          <div id="shop-sell" class="shop-list"></div>
+        </div>
+      </div>
+      <div class="panel-foot" id="shop-desc">选择商品查看说明。</div>
+    </div>
+  </section>
+
+  <!-- 战斗 -->
+  <section id="battle" class="screen battle-screen hidden">
+    <div class="battle-bg"></div>
+    <div class="battle-top">
+      <div class="battle-chapter" id="battle-title">遭遇</div>
+      <div class="battle-intent-note">敌人意图会在行动前显示</div>
+    </div>
+    <div class="battle-enemies" id="battle-enemies"></div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="battle-bottom">
+      <div class="battle-player">
+        <div class="bp-name">邮差 <span id="bp-level">Lv.1</span></div>
+        <div class="bar hp"><span class="bar-label">生命</span><div class="bar-track"><div class="bar-fill" id="bp-hp"></div></div><span class="bar-num" id="bp-hp-num"></span></div>
+        <div class="bar mp"><span class="bar-label">精力</span><div class="bar-track"><div class="bar-fill" id="bp-mp"></div></div><span class="bar-num" id="bp-mp-num"></span></div>
+        <div class="battle-status" id="bp-status"></div>
+      </div>
+      <div class="battle-commands" id="battle-commands"></div>
+    </div>
+  </section>
+
+  <!-- 结局 -->
+  <section id="ending" class="screen ending-screen hidden">
+    <div class="ending-inner">
+      <p class="ending-eyebrow">结局</p>
+      <h2 id="ending-title"></h2>
+      <div id="ending-text" class="ending-text"></div>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="ending-actions">
+        <button class="btn primary" id="btn-ending-title">回到标题</button>
+        <button class="btn ghost" id="btn-ending-credits">素材来源</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 素材来源 -->
+  <section id="credits" class="screen credits-screen hidden">
+    <div class="credits-inner">
+      <h2>素材来源</h2>
+      <p class="credits-lead">本作仅使用 Kenney（CC0 1.0）的公开素材与 Noto Sans SC（OFL 1.1）字体，未使用任何 CC-BY-SA 或 GPL 授权的美术资源。以下列出所用素材包、作者、许可证与来源链接。</p>
+      <div id="credits-table" class="credits-table"></div>
+      <h3>说明与缺口</h3>
+      <ul class="credits-notes">
+        <li>场景由 Kenney Tiny Town / Tiny Dungeon / RPG Urban Pack 的瓦片拼装而成；部分建筑外观（灯塔、钟楼、海关）无法从公开素材包中直接取得，使用同类瓦片拼装或程序化剪影替代。</li>
+        <li>敌人与 NPC 来自公开素材包，通过缩放、着色与组合区分不同角色；部分图标为语义近似选用。</li>
+        <li>海水与船只来自 Kenney Pirate Pack；界面边框、雾效与光效为 CSS / Canvas 程序化绘制。</li>
+        <li>字体：Noto Sans SC，SIL Open Font License 1.1，已按游戏文本子集化嵌入。</li>
+      </ul>
+      <div class="credits-note">完整素材登记表见仓库 <code>docs/素材登记表.md</code>；原始许可证文本见 <code>assets/licenses/</code>。</div>
+      <button class="btn" id="btn-credits-back">返回</button>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
