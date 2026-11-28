@@ -175,6 +175,10 @@ export class Renderer {
           ctx.fillStyle = 'rgba(0,0,0,0.12)';
           ctx.fillRect(dx, dy + TS - 2, TS, 2);
         }
+        if (scene.indoor && (ch === '=' || ch === 's')) {
+          ctx.fillStyle = 'rgba(16,24,30,0.24)';
+          ctx.fillRect(dx, dy, TS, TS);
+        }
         if (ch === '#') {
           ctx.fillStyle = 'rgba(10,16,20,0.18)';
           ctx.fillRect(dx, dy, TS, 4);
@@ -200,6 +204,7 @@ export class Renderer {
 
   drawFacade(ctx, scene, x, y, dx, dy) {
     // 只在朝向街道的墙面开窗/门，让整排墙体读起来像临街建筑
+    if (!scene.facade) return;
     const walk = (tx, ty) => {
       const row = scene.map[ty];
       if (!row) return false;
@@ -729,7 +734,12 @@ export class Renderer {
     ctx.fillStyle = colors[light] || colors.dim;
     ctx.fillRect(0, 0, PX_W, PX_H);
     if (scene.indoor) {
-      ctx.fillStyle = 'rgba(6,10,14,0.16)';
+      const f = scene.ambient?.fog ?? 0.35;
+      ctx.fillStyle = `rgba(6,10,14,${(0.1 + f * 0.2).toFixed(3)})`;
+      ctx.fillRect(0, 0, PX_W, PX_H);
+    }
+    if (scene.dark) {
+      ctx.fillStyle = 'rgba(3,7,10,0.34)';
       ctx.fillRect(0, 0, PX_W, PX_H);
     }
   }

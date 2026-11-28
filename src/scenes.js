@@ -282,6 +282,7 @@ export const SCENES = {
   },
 
   dock: {
+    facade: true,
     id: 'dock', name: '码头栈桥', area: '码头', chapter: 1, map: dockMap,
     spawn: { x: 1, y: 9, dir: 'right' },
     exits: [
@@ -327,6 +328,7 @@ export const SCENES = {
   },
 
   oldstreet: {
+    facade: true,
     id: 'oldstreet', name: '旧城街', area: '旧城', chapter: 2, map: oldstreetMap,
     spawn: { x: 2, y: 9, dir: 'right' },
     exits: [
@@ -356,6 +358,7 @@ export const SCENES = {
   },
 
   clocktower: {
+    dark: true,
     id: 'clocktower', name: '钟楼内部', area: '旧城', chapter: 2, indoor: true, map: clocktowerMap,
     spawn: { x: 10, y: 13, dir: 'up' },
     exits: [{ x: 10, y: 15, w: 2, h: 1, to: 'oldstreet', spawn: { x: 22, y: 8, dir: 'down' } }],
@@ -375,6 +378,7 @@ export const SCENES = {
   },
 
   market: {
+    facade: true,
     id: 'market', name: '市场', area: '市场', chapter: 2, map: marketMap,
     spawn: { x: 1, y: 9, dir: 'right' },
     exits: [
@@ -415,6 +419,7 @@ export const SCENES = {
   },
 
   underground: {
+    dark: true,
     id: 'underground', name: '地下邮道', area: '地下', chapter: 3, map: undergroundMap,
     spawn: { x: 1, y: 15, dir: 'up' },
     exits: [
@@ -438,6 +443,7 @@ export const SCENES = {
   },
 
   deepwell: {
+    dark: true,
     id: 'deepwell', name: '深井', area: '地下', chapter: 3, indoor: true, map: deepwellMap,
     spawn: { x: 10, y: 2, dir: 'down' },
     exits: [{ x: 10, y: 0, w: 2, h: 1, to: 'underground', spawn: { x: 25, y: 10, dir: 'left' } }],
@@ -479,6 +485,7 @@ export const SCENES = {
   },
 
   archive: {
+    dark: true,
     id: 'archive', name: '海关档案库', area: '海关', chapter: 3, indoor: true, map: archiveMap,
     spawn: { x: 11, y: 12, dir: 'up' },
     exits: [{ x: 11, y: 14, w: 2, h: 1, to: 'customs', spawn: { x: 18, y: 2, dir: 'down' } }],
@@ -497,6 +504,7 @@ export const SCENES = {
   },
 
   wreckbay: {
+    facade: true,
     id: 'wreckbay', name: '沉船湾', area: '沉船湾', chapter: 4, map: wreckbayMap,
     spawn: { x: 1, y: 9, dir: 'right' },
     exits: [
@@ -519,6 +527,7 @@ export const SCENES = {
   },
 
   seacave: {
+    dark: true,
     id: 'seacave', name: '海蚀洞', area: '沉船湾', chapter: 4, indoor: true, map: seacaveMap,
     spawn: { x: 1, y: 8, dir: 'right' },
     exits: [{ x: 0, y: 8, w: 1, h: 1, to: 'wreckbay', spawn: { x: 25, y: 13, dir: 'left' } }],
