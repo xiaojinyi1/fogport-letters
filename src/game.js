@@ -508,10 +508,24 @@ export class Game {
 
   // 以脚底为圆心、FOOT_R 为半径做四角采样，保证不切角、可贴墙滑动
   blockedAt(px, py, r = FOOT_R) {
-    return this.solidTile(Math.floor(px - r), Math.floor(py - r))
+    if (this.solidTile(Math.floor(px - r), Math.floor(py - r))
       || this.solidTile(Math.floor(px + r), Math.floor(py - r))
       || this.solidTile(Math.floor(px - r), Math.floor(py + r))
-      || this.solidTile(Math.floor(px + r), Math.floor(py + r));
+      || this.solidTile(Math.floor(px + r), Math.floor(py + r))) return true;
+    const scene = this.scene();
+    if (!scene) return false;
+    // 物件与 NPC 也参与碰撞：按 0.72 格的方形范围近似
+    const hit = (tx, ty, inset = 0.16) => px + r > tx + inset && px - r < tx + 1 - inset
+      && py + r > ty + inset && py - r < ty + 1 - inset;
+    for (const o of scene.objects || []) {
+      if (o.solid === false) continue;
+      if (hit(o.x, o.y)) return true;
+    }
+    for (const n of scene.npcs || []) {
+      if (n.hidden) continue;
+      if (hit(n.x, n.y, 0.22)) return true;
+    }
+    return false;
   }
 
   stopMoving() {
