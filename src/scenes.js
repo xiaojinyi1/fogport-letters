@@ -30,6 +30,9 @@ const backyardMap = (() => {
   for (let y = 1; y < 17; y++) {
     const edits = { 0: 'x', 27: 'x' };
     if (y >= 8 && y <= 10) edits[27] = '.';
+    // 从后门通往院门的土路，再横一条通往码头方向
+    edits[12] = 'd'; edits[13] = 'd';
+    if (y === 9) for (let x = 3; x <= 24; x++) edits[x] = 'd';
     m.push(line(28, '.', edits));
   }
   m.push(R('x', 28));

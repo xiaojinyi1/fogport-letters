@@ -18,14 +18,17 @@ export const SAVE_SLOTS = [
   { id: 'auto2', name: '自动存档 · 首领', kind: 'auto' },
 ];
 const WALK = new Set(['.', ',', 'f', 'd', 'S', 's', 'w', 'p', '=', '+']);
+const FOOT_R = 0.28;      // 脚底碰撞半径（瓦片）
+const WALK_SPEED = 4.6;   // 格/秒
+const ACCEL = 14;         // 速度插值系数
 
 export function makeState() {
   return {
     version: 2,
     chapter: 1,
     sceneId: 'post_office',
-    x: 9, y: 8, dir: 'up',
-    playtime: 0,
+    x: 9, y: 8, px: 9.5, py: 8.5, dir: 'up',
+    playtime: 0, moving: false,
     ending: null,
     hero: {
       level: 1, exp: 0, hp: 60, mp: 20, gold: 0, points: 1,
@@ -46,6 +49,8 @@ export class Game {
     this.state = null;
     this.battle = null;
     this.onUpdate = () => {};
+    this.vel = { x: 0, y: 0 };
+    this.stepAcc = 0;
     this.settings = { volume: 0.7, textSpeed: 1, reduceMotion: false };
     this.loadSettings();
   }
@@ -454,13 +459,29 @@ export class Game {
     return this.scene().zones.find((z) => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h);
   }
 
+  placeAt(x, y, dir) {
+    const st = this.state;
+    st.x = x; st.y = y;
+    st.px = x + 0.5; st.py = y + 0.5;
+    if (dir) st.dir = dir;
+    this.vel.x = 0; this.vel.y = 0; this.stepAcc = 0;
+    this.state.moving = false;
+  }
+
+  syncFeet() {
+    const st = this.state;
+    st.x = Math.floor(st.px);
+    st.y = Math.floor(st.py);
+  }
+
   enterScene(id, pos = {}, { silent = false } = {}) {
     const scene = SCENES[id];
     if (!scene) return;
     this.state.sceneId = id;
-    this.state.x = pos.x ?? scene.spawn.x;
-    this.state.y = pos.y ?? scene.spawn.y;
-    this.state.dir = pos.dir ?? scene.spawn.dir ?? 'down';
+    this.placeAt(pos.x ?? scene.spawn.x, pos.y ?? scene.spawn.y, pos.dir ?? scene.spawn.dir ?? 'down');
+    if (Number.isFinite(pos.px) && Number.isFinite(pos.py)) {
+      this.state.px = pos.px; this.state.py = pos.py; this.syncFeet();
+    }
     this.state.world.visited[id] = 1;
     this.notify('scene:' + id);
     if (!silent) {
@@ -478,6 +499,83 @@ export class Game {
     return { ok: true };
   }
 
+  solidTile(tx, ty) {
+    if (!WALK.has(this.tileAt(tx, ty))) return true;
+    if (this.objectAt(tx, ty)) return true;
+    if (this.npcAt(tx, ty)) return true;
+    return false;
+  }
+
+  // 以脚底为圆心、FOOT_R 为半径做四角采样，保证不切角、可贴墙滑动
+  blockedAt(px, py, r = FOOT_R) {
+    return this.solidTile(Math.floor(px - r), Math.floor(py - r))
+      || this.solidTile(Math.floor(px + r), Math.floor(py - r))
+      || this.solidTile(Math.floor(px - r), Math.floor(py + r))
+      || this.solidTile(Math.floor(px + r), Math.floor(py + r));
+  }
+
+  stopMoving() {
+    this.vel.x = 0; this.vel.y = 0;
+    if (this.state) this.state.moving = false;
+  }
+
+  // 每帧调用：dirs 为 'up'/'down'/'left'/'right' 的 Set
+  updateMovement(dt, dirs) {
+    if (!this.state || this.battle || this.ui?.blockingInput()) { this.stopMoving(); return false; }
+    const st = this.state;
+    let ix = 0, iy = 0;
+    if (dirs.has('left')) ix -= 1;
+    if (dirs.has('right')) ix += 1;
+    if (dirs.has('up')) iy -= 1;
+    if (dirs.has('down')) iy += 1;
+    const len = Math.hypot(ix, iy);
+    if (len > 0) {
+      ix /= len; iy /= len;
+      st.dir = Math.abs(ix) > Math.abs(iy) + 0.001 ? (ix < 0 ? 'left' : 'right') : (iy < 0 ? 'up' : 'down');
+    }
+    const k = Math.min(1, dt * ACCEL);
+    this.vel.x += (ix * WALK_SPEED - this.vel.x) * k;
+    this.vel.y += (iy * WALK_SPEED - this.vel.y) * k;
+    if (Math.abs(this.vel.x) < 0.01) this.vel.x = 0;
+    if (Math.abs(this.vel.y) < 0.01) this.vel.y = 0;
+
+    const stepX = this.vel.x * dt;
+    if (stepX) {
+      if (!this.blockedAt(st.px + stepX, st.py)) st.px += stepX;
+      else this.vel.x = 0;
+    }
+    const stepY = this.vel.y * dt;
+    if (stepY) {
+      if (!this.blockedAt(st.px, st.py + stepY)) st.py += stepY;
+      else this.vel.y = 0;
+    }
+
+    const moved = Math.hypot(stepX, stepY);
+    st.moving = moved > 0.0005;
+    if (st.moving) {
+      st.stats.steps += moved;
+      this.stepAcc += moved;
+      if (this.stepAcc >= 0.55) { this.stepAcc = 0; this.audio?.sfx('step'); }
+    }
+
+    const nx = Math.floor(st.px), ny = Math.floor(st.py);
+    if (nx !== st.x || ny !== st.y) {
+      st.x = nx; st.y = ny;
+      const exit = this.exitAt(nx, ny);
+      if (exit) {
+        const r = this.canEnterExit(exit);
+        if (!r.ok) { this.toast(r.why, 'warn'); this.audio?.sfx('error'); return false; }
+        this.enterScene(exit.to, exit.spawn);
+        this.audio?.sfx('door');
+        this.afterMove();
+        return true;
+      }
+      this.afterMove();
+    }
+    return st.moving;
+  }
+
+  // 立即走一格：仅测试/调试使用，正常操作走 updateMovement
   tryMove(dx, dy) {
     if (!this.state || this.battle || this.ui?.blockingInput()) return false;
     if (typeof dx === 'string') {
@@ -485,9 +583,10 @@ export class Game {
       if (!d) return false;
       [dx, dy] = d;
     }
+    const st = this.state;
     const dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
-    this.state.dir = dir;
-    const nx = this.state.x + dx, ny = this.state.y + dy;
+    st.dir = dir;
+    const nx = st.x + dx, ny = st.y + dy;
     const exit = this.exitAt(nx, ny);
     if (exit) {
       const r = this.canEnterExit(exit);
@@ -497,10 +596,11 @@ export class Game {
       this.afterMove();
       return true;
     }
-    if (this.isBlocked(nx, ny)) return false;
-    this.state.x = nx; this.state.y = ny;
+    if (this.blockedAt(nx + 0.5, ny + 0.5)) return false;
+    st.px = nx + 0.5; st.py = ny + 0.5; this.syncFeet();
+    this.vel.x = 0; this.vel.y = 0;
     this.state.stats.steps += 1;
-    if (this.state.stats.steps % 2 === 0) this.audio?.sfx('step');
+    this.audio?.sfx('step');
     this.afterMove();
     return true;
   }
@@ -518,6 +618,7 @@ export class Game {
     if (this.state.world.zones.includes(z.id)) return;
     if (z.hideIf && this.checkCond(z.hideIf)) return;
     if (z.once) this.state.world.zones.push(z.id);
+    this.stopMoving();
     this.startBattle(z.enc, { zoneId: z.id, intro: z.intro });
   }
 
@@ -846,7 +947,9 @@ export class Game {
     this.state = JSON.parse(JSON.stringify(d.state));
     this.state.version = 2;
     if (!this.state.stats) this.state.stats = { battles: 0, steps: 0 };
-    this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, dir: this.state.dir });
+    if (!Number.isFinite(this.state.px)) this.state.px = this.state.x + 0.5;
+    if (!Number.isFinite(this.state.py)) this.state.py = this.state.y + 0.5;
+    this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, px: this.state.px, py: this.state.py, dir: this.state.dir });
     this.ui?.onLoad();
     this.clampVitals();
     this.audio?.sceneMusic(this.scene()?.music);
@@ -867,7 +970,9 @@ export class Game {
       this.state = st;
       this.state.version = 2;
       if (!this.state.stats) this.state.stats = { battles: 0, steps: 0 };
-      this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, dir: this.state.dir });
+      if (!Number.isFinite(this.state.px)) this.state.px = this.state.x + 0.5;
+    if (!Number.isFinite(this.state.py)) this.state.py = this.state.y + 0.5;
+    this.enterScene(this.state.sceneId, { x: this.state.x, y: this.state.y, px: this.state.px, py: this.state.py, dir: this.state.dir });
       this.ui?.onLoad();
       this.clampVitals();
       this.toast('存档已导入。');

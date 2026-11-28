@@ -55,9 +55,9 @@ export const SPRITES = {
   chest:   { sheet: 'td', c: 8, r: 7 },
   sign:    { sheet: 'tt', c: 11, r: 7 },
   stall:   { sheet: 'ru', c: 6, r: 8 },
-  tree_green: { sheet: 'tt', c: 4, r: 0 },
-  tree_orange:{ sheet: 'tt', c: 3, r: 0 },
-  bush:    { sheet: 'tt', c: 5, r: 0 },
+  tree_green: { sheet: 'tt', c: 4, r: 0, tint: '#1d4d20', tintAlpha: 0.5 },
+  tree_orange:{ sheet: 'tt', c: 3, r: 0, tint: '#7a3d14', tintAlpha: 0.42 },
+  bush:    { sheet: 'tt', c: 5, r: 0, tint: '#22561f', tintAlpha: 0.5 },
   vase:    { sheet: 'tt', c: 7, r: 10 },
   boat:    { sheet: 'ship', c: 0, r: 0, w: 64, h: 64, custom: true },
 };
@@ -95,7 +95,7 @@ export const ENEMY_SPRITES = {
   boss4:       { sheet: 'td', c: 1, r: 10, tint: '#6fd0d8', scale: 2.8 },
 };
 
-function tintCanvas(img, sx, sy, sw, sh, tint, size) {
+function tintCanvas(img, sx, sy, sw, sh, tint, size, tintAlpha = 0.42) {
   const c = document.createElement('canvas');
   c.width = sw; c.height = sh;
   const g = c.getContext('2d');
@@ -104,7 +104,7 @@ function tintCanvas(img, sx, sy, sw, sh, tint, size) {
   if (tint) {
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = tint;
-    g.globalAlpha = 0.42;
+    g.globalAlpha = tintAlpha;
     g.fillRect(0, 0, sw, sh);
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
@@ -141,7 +141,7 @@ export function spriteCanvas(name, size = 16) {
   if (!def || def.custom) return null;
   const img = images[def.sheet];
   if (!img) return null;
-  return tintCanvas(img, def.c * 16, def.r * 16, 16, 16, null, size);
+  return tintCanvas(img, def.c * 16, def.r * 16, 16, 16, def.tint || null, size, def.tintAlpha ?? 0.42);
 }
 
 export function enemyCanvas(id) {

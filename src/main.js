@@ -30,7 +30,6 @@ async function boot() {
   ui.refreshHud();
 
   const keys = new Set();
-  let lastMove = 0;
   let audioReady = false;
 
   const ensureAudio = () => {
@@ -50,12 +49,7 @@ async function boot() {
     if (ui.screen !== 'game' || !game.state) return;
 
     const dir = MOVE_KEYS[e.key];
-    if (dir) {
-      keys.add(dir);
-      game.tryMove(dir);
-      lastMove = performance.now();
-      return;
-    }
+    if (dir) { keys.add(dir); return; }
     if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
       game.interact();
       return;
@@ -72,7 +66,6 @@ async function boot() {
   window.addEventListener('resize', () => renderer.resize());
 
   let last = performance.now();
-  let moveClock = 0;
   let hidden = false;
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; });
 
@@ -81,15 +74,9 @@ async function boot() {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!hidden) {
-      // 按住方向键时连续移动
-      if (ui.screen === 'game' && game.state && !ui.blockingInput() && keys.size) {
-        moveClock += dt;
-        if (moveClock > 0.16) {
-          const dir = [...keys][keys.size - 1];
-          game.tryMove(dir);
-          moveClock = 0;
-        }
-      } else moveClock = 0;
+      // 逐帧连续移动：速度、碰撞、动画都在 game 内计算
+      if (ui.screen === 'game' && game.state) game.updateMovement(dt, keys);
+      else game.stopMoving();
 
       if (ui.screen === 'game' && game.state && !ui.isOpen('#title-screen')) {
         game.state.playtime = (game.state.playtime || 0) + dt;
